@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Keluarga & Journey — SAK RSSA Malang</title>
+  <link rel="stylesheet" href="css/style.css?v=24">
+</head>
+<body>
+  <div class="ambient-blob blob-sage"></div>
+  <div class="ambient-blob blob-pink"></div>
+  <div class="ambient-blob blob-gold"></div>
+
+  <div class="navbar-wrap">
+    <nav class="navbar">
+      <div class="brand">
+        <div class="brand-icon"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 10C22.5 10 16 16.8 16 25.5C16 34 24 40.5 34.5 47.5L47 54L41.5 45.5L46 41.5C38.5 37 26.5 31 26.5 24.5C26.5 20.8 29 18.2 32 18.2C35 18.2 37.5 20.8 37.5 24.5C37.5 28.2 34 32.5 29.5 36.5L18.5 52.5L26 49.5L27.5 56L36 42.5C43 36.8 48 31.8 48 25.5C48 16.8 41.5 10 32 10Z" fill="#FFC700"/></svg></div>
+        <div>
+          <span>Portal Keluarga SAK</span>
+          <span class="brand-sub">Health &amp; Grow Journey Pribadi • RSSA Malang</span>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-sak btn-sm" onclick="openPersonalisasiModal()">✨ Personalisasi</button>
+        <a href="panduan-ortu.html" class="btn btn-soft btn-sm">📖 Panduan</a>
+        <span class="session-pill" id="labelAkunOrtu">👤 Memuat...</span>
+        <button class="btn btn-logout" onclick="logout()">Keluar</button>
+      </div>
+    </nav>
+  </div>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 id="salamOrtu">Halo, Ayah &amp; Bunda Hebat 🌸</h1>
+        <p>Jelajahi perjalanan kesehatan, manik keberanian, album keceriaan, dan ruang jurnal pribadi untuk ananda.</p>
+      </div>
+      <div id="kehadiranHariIniBadge"></div>
+    </div>
+
+    <div class="bento-card card-blend card-gold-accent" style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap;">
+        <div id="avatarAnakMount"></div>
+        <div>
+          <span class="pill pill-sak" id="badgeMinatAnak" style="font-size: 0.72rem; margin-bottom: 0.35rem;">🎗️ Profil Pribadi</span>
+          <h2 id="namaAnakHeader" style="font-family: 'Quicksand', sans-serif; font-size: 1.6rem; color: var(--sage-deep);"></h2>
+          <p id="detailKategoriAnak" class="stat-desc"></p>
+        </div>
+      </div>
+      <div style="background: rgba(255,255,255,0.92); padding: 0.85rem 1.15rem; border-radius: 22px; border: 1.5px solid rgba(255, 199, 0, 0.45); max-width: 300px;">
+        <span class="card-label" style="margin-bottom: 0.2rem;">Kenyamanan Anak di SAK</span>
+        <div id="moodAnakText" style="font-weight: 700; color: var(--pink-deep); font-size: 0.88rem;"></div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchOrtuTab('tab-health', this)">🩺 Health Journey</button>
+      <button class="tab-btn" onclick="switchOrtuTab('tab-grow', this)">🌟 Grow &amp; Courage</button>
+      <button class="tab-btn" onclick="switchOrtuTab('tab-album', this)">📸 Bermain &amp; Album</button>
+      <button class="tab-btn" onclick="switchOrtuTab('tab-empati', this)">🤍 Pendampingan Personal &amp; Jurnal</button>
+    </div>
+
+    <div id="tab-health" class="bento-grid tab-section active">
+      <div class="bento-card card-sage col-7">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1.25rem; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 210px;">
+            <span class="card-label">Status Kestabilan &amp; Jadwal Berikutnya</span>
+            <div id="statusBadgeArea" style="margin: 0.6rem 0;"></div>
+            <h2 id="jadwalKemoText" style="font-family: 'Quicksand', sans-serif; font-size: 1.42rem; color: var(--sage-deep); margin-bottom: 0.45rem;"></h2>
+            <p id="catatanMedisText" class="stat-desc"></p>
+          </div>
+          <div id="healthRingMount"></div>
+        </div>
+
+        <span class="card-label" style="margin-top: 1rem;">Linimasa Siklus Perawatan (Health Journey)</span>
+        <div class="stepper" id="healthStepper"></div>
+
+        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 1.25rem;">
+          <button class="btn btn-primary" onclick="kirimPengingatWA()">📲 Kirim Pengingat ke WhatsApp</button>
+          <button class="btn btn-soft" onclick="showToast('💬 Pesan konsultasi diteruskan ke Ibu Naf & tim SAK.')">💌 Tanya Pendamping SAK</button>
+        </div>
+      </div>
+
+      <div class="bento-card card-pink col-5">
+        <span class="card-label">Daily Health Check-in (Catatan di Rumah)</span>
+        <h3 style="color: var(--pink-deep); margin-bottom: 0.85rem;">Catat Kondisi Ananda Hari Ini</h3>
+        <form onsubmit="simpanDailyLog(event)" style="margin-bottom: 1.15rem;">
+          <div class="form-group">
+            <label>Nafsu Makan &amp; Kondisi Fisik</label>
+            <div class="form-row">
+              <select id="logMakan" class="form-control">
+                <option value="Baik / Lahap">Nafsu Makan Baik</option>
+                <option value="Sedang">Nafsu Makan Sedang</option>
+                <option value="Menurun">Nafsu Makan Menurun</option>
+              </select>
+              <select id="logGejala" class="form-control">
+                <option value="Tidak ada keluhan">Tidak Ada Keluhan</option>
+                <option value="Sedikit lelah">Sedikit Lelah</option>
+                <option value="Mual ringan">Mual Ringan</option>
+                <option value="Demam ringan">Demam Ringan</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Catatan Singkat untuk Dokter / Kontrol RSSA</label>
+            <input type="text" id="logCatatan" class="form-control" placeholder="Contoh: Tidur nyenyak, minum susu habis" required>
+          </div>
+          <button type="submit" class="btn btn-pink" style="width: 100%;">Simpan Catatan Harian</button>
+        </form>
+
+        <span class="card-label">Riwayat Check-in Terbaru</span>
+        <div id="listDailyLogs"></div>
+      </div>
+    </div>
+
+    <div id="tab-grow" class="bento-grid tab-section">
+      <div class="bento-card card-blend col-7">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <span class="card-label">Terinspirasi Beads of Courage (UK)</span>
+            <h3 style="color: var(--sage-deep); font-size: 1.35rem;">Koleksi Manik Keberanian Ananda ✨</h3>
+          </div>
+          <span class="pill pill-pink" id="totalBeadsPill">0 Manik</span>
+        </div>
+        <p class="stat-desc">Setiap langkah hebat, senyuman saat bermain, dan keberanian menjalani kemo diabadikan sebagai simbol kebanggaan anak.</p>
+        <div class="beads-grid" id="beadsGrid"></div>
+      </div>
+
+      <div class="bento-card card-pink col-5">
+        <span class="card-label">Dream Board • Menjaga Harapan</span>
+        <h3 style="color: var(--pink-deep); margin-bottom: 0.45rem;">“Kalau Sudah Sembuh Nanti...” 🌈</h3>
+        <p class="stat-desc" style="margin-bottom: 1rem;">Tuliskan impian kecil yang ingin dilakukan bersama ananda agar semangat selalu menyala.</p>
+        <form onsubmit="tambahDream(event)" style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+          <input type="text" id="inputDream" class="form-control" placeholder="Tulis impian baru..." required>
+          <button type="submit" class="btn btn-primary btn-sm">Tambah</button>
+        </form>
+        <div id="listDreams"></div>
+      </div>
+    </div>
+
+    <div id="tab-album" class="bento-grid tab-section">
+      <div class="bento-card col-5">
+        <span class="card-label">Agenda Ruang Bermain SAK</span>
+        <h3 style="color: var(--sage-deep); margin-bottom: 0.9rem;">Jadwal Kegiatan Anak</h3>
+        <div id="jadwalKegiatanOrtu"></div>
+      </div>
+
+      <div class="bento-card col-7">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.35rem;">
+          <div>
+            <span class="card-label">Album Keceriaan Anak • Terhubung Saluran WA</span>
+            <h3 style="color: var(--sage-deep);">Galeri Dokumentasi Kegiatan</h3>
+          </div>
+          <a href="https://whatsapp.com/channel/0029Vb9AXeWCnA80Yt4SUe3z" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">📢 Buka Saluran WA SAK ↗</a>
+        </div>
+        <p class="stat-desc">Foto kegiatan tersimpan rapi berdasarkan tanggal, dan Anda juga bisa mengikuti update langsung dari petugas di Saluran WhatsApp resmi SAK.</p>
+        <div class="gallery-grid" id="albumGrid"></div>
+      </div>
+    </div>
+
+    <div id="tab-empati" class="bento-grid tab-section">
+      <!-- Check-in Perasaan Orang Tua (Langsung Terbaca Petugas sebagai Sinyal Empati) -->
+      <div class="bento-card card-blend col-12">
+        <span class="card-label">Check-in Hati Ayah &amp; Bunda Hari Ini</span>
+        <h3 style="font-family: 'Quicksand', sans-serif; color: var(--sage-deep); font-size: 1.35rem; margin-bottom: 0.25rem;">Bagaimana perasaan Ayah / Bunda hari ini? 🤍</h3>
+        <p class="stat-desc">Jika sedang lelah, cemas, atau butuh teman bicara, beri tahu kami agar Ibu Naf &amp; tim pendamping SAK dapat segera menyapa dan menemani Anda.</p>
+
+        <div class="mood-grid" id="moodOrtuGrid">
+          <div class="mood-btn" onclick="pilihMoodOrtu('Tenang & Bersyukur', '🌿', this)"><span>🌿</span>Tenang</div>
+          <div class="mood-btn" onclick="pilihMoodOrtu('Semangat', '✨', this)"><span>✨</span>Semangat</div>
+          <div class="mood-btn" onclick="pilihMoodOrtu('Sedikit Lelah', '🌤️', this)"><span>🌤️</span>Lelah</div>
+          <div class="mood-btn" onclick="pilihMoodOrtu('Sedikit Cemas', '🌧️', this)"><span>🌧️</span>Cemas</div>
+          <div class="mood-btn" onclick="pilihMoodOrtu('Butuh Teman Bicara', '🤍', this)"><span>🤍</span>Butuh Teman</div>
+        </div>
+
+        <form onsubmit="simpanMoodOrtu(event)" style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+          <input type="text" id="catatanMoodOrtu" class="form-control" style="flex: 1; min-width: 220px;" placeholder="Tulis catatan singkat perasaan Anda (opsional)...">
+          <button type="submit" class="btn btn-primary btn-sm">Simpan Status Hati</button>
+        </form>
+        <div id="statusMoodSaatIni" style="margin-top: 0.75rem; font-size: 0.82rem; color: var(--sage-deep);"></div>
+      </div>
+
+      <!-- Rekomendasi Personal: Bacaan Motivasi & Aktivitas Sesuai Mood Orang Tua -->
+      <div class="bento-card card-sage col-6">
+        <span class="card-label">Dipilih Khusus Sesuai Perasaan Anda Hari Ini</span>
+        <h3 style="color: var(--sage-deep); margin-bottom: 0.35rem;">📖 Bacaan Motivasi untuk Anda</h3>
+        <p class="stat-desc" style="margin-bottom: 0.9rem;">Klik artikel di bawah untuk membaca santai dan mengisi ulang energi hati.</p>
+        <div id="rekomendasiBacaanPersonal"></div>
+      </div>
+
+      <div class="bento-card col-6">
+        <span class="card-label">Ide Kegiatan Ringan &amp; Menenangkan</span>
+        <h3 style="color: var(--pink-deep); margin-bottom: 0.35rem;">🌿 Rekomendasi Aktivitas Hari Ini</h3>
+        <p class="stat-desc" style="margin-bottom: 0.9rem;">Aktivitas singkat yang bisa dilakukan sendiri atau bersama ananda.</p>
+        <div id="rekomendasiAktivitasPersonal"></div>
+      </div>
+
+      <!-- Pendampingan Personal 1-on-1 dengan Tim SAK / Ibu Naf -->
+      <div class="bento-card card-pink col-6">
+        <span class="card-label">Layanan Pendampingan Personal (Privat 1-on-1)</span>
+        <h3 style="color: var(--pink-deep); margin-bottom: 0.4rem;">Ajukan Sesi Pendampingan / Curhat 🫂</h3>
+        <p class="stat-desc" style="margin-bottom: 1rem;">Pesan Anda bersifat rahasia dan langsung diterima oleh Ibu Naf / Tim Pendamping SAK.</p>
+
+        <form onsubmit="kirimPermintaanPendampingan(event)" style="margin-bottom: 1.25rem;">
+          <div class="form-row" style="margin-bottom: 0.75rem;">
+            <select id="pndTopik" class="form-control">
+              <option value="Penguatan Mental & Curhat">Penguatan Mental &amp; Curhat</option>
+              <option value="Bantuan Alur & Jadwal Kemo">Bantuan Alur &amp; Jadwal Kemo</option>
+              <option value="Dukungan Masa Rest Day">Dukungan Masa Rest Day</option>
+              <option value="Dukungan Logistik / Donasi">Dukungan Logistik / Donasi</option>
+            </select>
+            <select id="pndMetode" class="form-control">
+              <option value="Tatap Muka di Ruang SAK">Tatap Muka di Ruang SAK</option>
+              <option value="Chat / Telepon WhatsApp">Chat / Telepon WhatsApp</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <textarea id="pndPesan" class="form-control" rows="2" placeholder="Ceritakan hal yang ingin dibicarakan bersama pendamping SAK..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-pink" style="width: 100%;">💌 Kirim Permintaan Pendampingan</button>
+        </form>
+
+        <span class="card-label">Riwayat &amp; Balasan Pendamping SAK</span>
+        <div id="listPendampinganSaya"></div>
+      </div>
+
+      <!-- Jurnal Harian Privat + Papan Semangat Sesama Ortu -->
+      <div class="col-6" style="display: flex; flex-direction: column; gap: 1.25rem;">
+        <div class="bento-card">
+          <span class="card-label">Terinspirasi CaringBridge • Ruang Aman Bunda/Ayah</span>
+          <h3 style="color: var(--pink-deep); margin-bottom: 0.4rem;">Jurnal Harian Pribadi 📓</h3>
+          <p class="stat-desc" style="margin-bottom: 0.85rem;">Hanya Anda yang bisa membaca catatan ini.</p>
+          <form onsubmit="simpanJurnalOrtu(event)" style="margin-bottom: 1rem;">
+            <div class="form-group" style="margin-bottom: 0.6rem;">
+              <textarea id="inputJurnalOrtu" class="form-control" rows="2" placeholder="Tulis rasa syukur atau keluh kesah hari ini..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-soft btn-sm">Simpan ke Jurnal</button>
+          </form>
+          <div id="listJurnalOrtu"></div>
+        </div>
+
+        <div class="bento-card card-sage">
+          <span class="card-label">Parent-to-Parent Support</span>
+          <h3 style="color: var(--sage-deep); margin-bottom: 0.4rem;">Papan Semangat Sesama Ortu 💚</h3>
+          <form onsubmit="kirimPesanSemangat(event)" style="display: flex; gap: 0.5rem; margin-bottom: 0.9rem;">
+            <input type="text" id="inputPesanSemangat" class="form-control" placeholder="Tulis doa/semangat untuk sesama ortu..." required>
+            <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
+          </form>
+          <div id="listPesanSemangat"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-card">
+      <div>
+        <strong style="color: var(--sak-charcoal);">🎗️ Portal Keluarga SAK • RSUD Dr. Saiful Anwar Malang</strong>
+        <div>Health &amp; Grow Journey Pribadi • Pendampingan Keluarga Terintegrasi</div>
+      </div>
+      <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <a href="panduan-ortu.html" class="btn btn-soft btn-sm">📖 Panduan Ortu</a>
+        <a href="https://whatsapp.com/channel/0029Vb9AXeWCnA80Yt4SUe3z" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">📢 Saluran WA SAK ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- POP-UP PERSONALISASI ORANG TUA SAAT LOGIN -->
+  <div id="personalisasiModal" class="modal-overlay" onclick="if(event.target.id==='personalisasiModal') closePersonalisasiModal()">
+    <div class="modal-box" style="max-width: 550px;">
+      <button class="modal-close" onclick="closePersonalisasiModal()">✕</button>
+      <span class="pill pill-sak" style="margin-bottom: 0.65rem;">🎗️ Personalisasi Portal Keluarga SAK</span>
+      <h2 style="font-family: 'Quicksand', sans-serif; color: var(--sage-deep); font-size: 1.5rem; margin-bottom: 0.3rem;">Sesuaikan Halaman Pribadi Anda 🌸</h2>
+      <p class="stat-desc" style="margin-bottom: 1.15rem;">Atur sapaan, karakter favorit ananda, dan kenyamanan tampilan agar halaman terasa lebih hangat.</p>
+
+      <form onsubmit="simpanPersonalisasi(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Sapaan Hangat untuk Anda</label>
+            <input type="text" id="persPanggilan" class="form-control" placeholder="Misal: Bunda Rina / Ayah" required>
+          </div>
+          <div class="form-group">
+            <label>Minat / Fokus Utama</label>
+            <select id="persMinat" class="form-control">
+              <option value="Mewarnai & Seni">🎨 Mewarnai &amp; Seni</option>
+              <option value="Dongeng & Cerita">🧸 Dongeng &amp; Cerita</option>
+              <option value="Tips Rest Day">🥣 Tips Rest Day &amp; Nutrisi</option>
+              <option value="Ketenangan Hati">🌿 Ketenangan Hati Ortu</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Pilih Karakter / Avatar Favorit Ananda</label>
+          <div class="avatar-picker-grid" id="avatarPickerGrid"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Nuansa Warna Ramah Mata</label>
+          <div class="theme-picker-grid" style="grid-template-columns: repeat(2, 1fr);" id="themePickerGrid">
+            <div class="theme-chip" data-theme-opt="blend" onclick="pilihTemaPers('blend', this)">🌿🌸 Sage &amp; Pink</div>
+            <div class="theme-chip" data-theme-opt="sak-gold" onclick="pilihTemaPers('sak-gold', this)">🎗️ Emas &amp; Sage SAK</div>
+            <div class="theme-chip" data-theme-opt="sage-calm" onclick="pilihTemaPers('sage-calm', this)">🌿 Hijau Tenang</div>
+            <div class="theme-chip" data-theme-opt="pink-warm" onclick="pilihTemaPers('pink-warm', this)">🌸 Pink Hangat</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="check-item" style="margin-bottom: 0;">
+            <input type="checkbox" id="persFontBesar">
+            <span><strong>Gunakan Ukuran Teks Lebih Besar</strong> (lebih nyaman dibaca di HP)</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-sak" style="width: 100%; margin-top: 0.4rem;">Simpan &amp; Buka Halaman Saya ✨</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/visuals.js?v=24"></script>
+  <script src="js/app.js?v=24"></script>
+  <script>
+    const session = requireRole("orang-tua");
+    let anakIndex = -1;
+
+    function switchOrtuTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-section").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btnEl.classList.add("active");
+    }
+
+    function renderOrangTua() {
+      if (!session) return;
+      const data = getSAKData();
+      anakIndex = data.pasien.findIndex(p => p.id === session.userId);
+      if (anakIndex === -1) return logout();
+      const anak = data.pasien[anakIndex];
+
+      const pers = anak.personalisasi || { selesai: false, panggilan: anak.namaOrtu, avatar: "bunny", tema: "blend", fontBesar: false, minat: "Mewarnai & Seni" };
+      terapkanTemaPersonalisasi(pers);
+
+      document.getElementById("labelAkunOrtu").textContent = `👤 ${pers.panggilan}`;
+      document.getElementById("salamOrtu").textContent = `${getGreetingByTime()}, ${pers.panggilan} 🌸`;
+      document.getElementById("avatarAnakMount").innerHTML = getAvatarHTML(pers.avatar, 68);
+      document.getElementById("badgeMinatAnak").textContent = `🎗️ Fokus: ${pers.minat}`;
+      document.getElementById("namaAnakHeader").textContent = `${anak.nama} (${anak.id})`;
+      document.getElementById("detailKategoriAnak").textContent = `${anak.usia} • ${anak.kategori}${anak.detailPenyakit ? ' (' + anak.detailPenyakit + ')' : ''}`;
+      document.getElementById("moodAnakText").textContent = `💡 ${anak.preferensiAnak}`;
+
+      document.getElementById("kehadiranHariIniBadge").innerHTML = anak.hadirHariIni
+        ? `<span class="pill pill-sage">✅ Hari ini hadir bermain di ruang SAK</span>`
+        : `<span class="pill pill-pink">🏠 Hari ini istirahat / tidak di ruang bermain</span>`;
+
+      let pillClass = "pill-sage";
+      if (anak.statusKemo.includes("Rest Day")) pillClass = "pill-amber";
+      if (anak.statusKemo.includes("Fokus")) pillClass = "pill-pink";
+
+      document.getElementById("statusBadgeArea").innerHTML = `<span class="pill ${pillClass}">${anak.statusKemo}</span>`;
+      document.getElementById("jadwalKemoText").textContent = anak.jadwalBerikutnya;
+      document.getElementById("catatanMedisText").textContent = anak.catatanMedis;
+
+      const langkah = ["Fase Awal", "Rest Day 1 Mgg", "Evaluasi Lab", "Siklus Lanjutan"];
+      const pos = anak.siklusSaatIni || 2;
+      const pct = Math.min(100, Math.round((pos / 4) * 100));
+      document.getElementById("healthRingMount").innerHTML = renderProgressRingSVG(pct, `${pct}%`, `Tahap ${pos}/4`);
+      document.getElementById("healthStepper").innerHTML = langkah.map((lbl, idx) => {
+        const cls = idx + 1 < pos ? "done" : (idx + 1 === pos ? "current" : "");
+        const ikon = idx + 1 < pos ? "✓" : (idx + 1 === pos ? "★" : idx + 1);
+        return `
+          <div class="step-item ${cls}">
+            <div class="step-dot">${ikon}</div>
+            <div style="font-size: 0.78rem; font-weight: 700; color: var(--sage-deep);">${lbl}</div>
+          </div>
+        `;
+      }).join("");
+
+      const logs = anak.dailyLogs || [];
+      document.getElementById("listDailyLogs").innerHTML = logs.map(l => `
+        <div class="list-item" style="padding: 0.8rem 1rem;">
+          <div>
+            <span class="pill pill-sage" style="font-size: 0.7rem; padding: 0.2rem 0.6rem;">${l.tanggal} • ${l.nafsuMakan}</span>
+            <div style="font-size: 0.83rem; font-weight: 700; color: var(--sage-deep); margin-top: 0.3rem;">${l.gejala}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">${l.catatan}</div>
+          </div>
+        </div>
+      `).join("") || `<p class="stat-desc">Belum ada catatan harian.</p>`;
+
+      const beads = anak.beads || [];
+      document.getElementById("totalBeadsPill").textContent = `${beads.length} Manik Terkumpul`;
+      document.getElementById("beadsGrid").innerHTML = beads.map(b => `
+        <div class="bead-card">
+          <div class="bead-orb" style="background: ${b.warna};">${b.emoji}</div>
+          <strong style="display: block; font-size: 0.88rem; color: var(--sage-deep); margin-bottom: 0.2rem;">${b.nama}</strong>
+          <p style="font-size: 0.74rem; color: var(--text-muted); line-height: 1.4;">${b.arti}</p>
+          <span style="display: block; font-size: 0.68rem; color: var(--pink-deep); margin-top: 0.4rem; font-weight: 700;">${b.tanggal}</span>
+        </div>
+      `).join("") || `<p class="stat-desc">Manik keberanian pertama akan segera hadir!</p>`;
+
+      const dreams = anak.dreams || [];
+      document.getElementById("listDreams").innerHTML = dreams.map(d => `
+        <div class="list-item" style="padding: 0.8rem 1rem;">
+          <span style="font-size: 0.86rem; color: var(--sage-deep); font-weight: 600;">✨ ${d}</span>
+        </div>
+      `).join("") || `<p class="stat-desc">Belum ada impian yang ditulis.</p>`;
+
+      document.getElementById("jadwalKegiatanOrtu").innerHTML = data.jadwalKegiatan.map(j => `
+        <div class="list-item" style="padding: 0.85rem 1rem;">
+          <div>
+            <span class="pill pill-pink" style="font-size: 0.72rem; padding: 0.25rem 0.65rem;">${j.hari} • ${j.jam}</span>
+            <div style="font-weight: 700; color: var(--sage-deep); margin-top: 0.35rem;">${j.judul}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">📍 ${j.lokasi}</div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("albumGrid").innerHTML = data.album.map(item => `
+        <div class="photo-card">
+          <div class="photo-thumb" style="${item.fotoUrl ? `background-image:url('${item.fotoUrl}');` : ''}">${item.fotoUrl ? '' : getAlbumPhotoSVG(item.coverTheme || 'painting')}<span class="photo-badge">${item.fotoUrl ? '📸 Foto Asli' : '🎨 Ilustrasi SAK'}</span></div>
+          <div class="photo-info">
+            <span class="card-label" style="font-size: 0.68rem;">${item.tanggal}</span>
+            <h4>${item.judul}</h4>
+            <p>${item.deskripsi}</p>
+          </div>
+        </div>
+      `).join("");
+
+      const journals = anak.parentJournals || [];
+      document.getElementById("listJurnalOrtu").innerHTML = journals.map(j => `
+        <div class="list-item" style="padding: 0.85rem 1rem;">
+          <div>
+            <span class="card-label" style="font-size: 0.68rem;">${j.tanggal}</span>
+            <p style="font-size: 0.85rem; color: var(--text-main); line-height: 1.5;">${j.isi}</p>
+          </div>
+        </div>
+      `).join("") || `<p class="stat-desc">Belum ada catatan jurnal pribadi.</p>`;
+
+      // Render Status Mood Orang Tua
+      const mood = anak.moodOrtu;
+      document.getElementById("statusMoodSaatIni").innerHTML = mood
+        ? `Status hati terakhir (${mood.tanggal}): <strong>${mood.emoji} ${mood.label}</strong> ${mood.catatan ? '— “' + mood.catatan + '”' : ''}`
+        : `Belum ada check-in hati hari ini.`;
+
+      // Render Rekomendasi Bacaan & Aktivitas Personal Berdasarkan Mood Ortu
+      const moodLabel = mood ? mood.label : "Tenang & Bersyukur";
+      const bacaanCocok = (data.artikelMotivasi || []).filter(a => (a.cocokMood || []).includes(moodLabel));
+      const daftarBacaan = (bacaanCocok.length ? bacaanCocok : (data.artikelMotivasi || [])).slice(0, 3);
+      document.getElementById("rekomendasiBacaanPersonal").innerHTML = daftarBacaan.map(art => `
+        <div class="list-item" style="cursor: pointer; align-items: flex-start;" onclick="openMotivasiModal('${art.id}')">
+          <div>
+            <span class="source-badge" style="font-size: 0.66rem;">🏛️ ${art.sumberResmi}</span> <span class="pill pill-pink" style="font-size: 0.66rem; padding: 0.18rem 0.55rem;">${art.waktuBaca}</span>
+            <div style="font-weight: 700; color: var(--sage-deep); margin-top: 0.35rem; font-size: 0.9rem;">${art.judul}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">${art.ringkasan}</div>
+          </div>
+        </div>
+      `).join("");
+
+      const aktCocok = (data.rekomendasiAktivitas || []).filter(a => (a.cocokMood || []).includes(moodLabel));
+      const daftarAkt = (aktCocok.length ? aktCocok : (data.rekomendasiAktivitas || [])).slice(0, 3);
+      document.getElementById("rekomendasiAktivitasPersonal").innerHTML = daftarAkt.map(a => `
+        <div class="list-item" style="align-items: flex-start;">
+          <div style="flex: 1;">
+            <span class="pill pill-sage" style="font-size: 0.68rem; padding: 0.2rem 0.6rem;">${a.emoji} ${a.kategori} • ${a.durasi}</span>
+            <div style="font-weight: 700; color: var(--sage-deep); margin-top: 0.35rem; font-size: 0.9rem;">${a.judul}</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">${a.deskripsi}</div>
+          </div>
+          <button class="btn btn-soft btn-sm" onclick="showToast('✨ Semangat mencoba: ${a.judul}!')">Coba</button>
+        </div>
+      `).join("");
+
+      // Render Permintaan Pendampingan Personal & Balasan Petugas
+      const myReqs = (data.permintaanPendampingan || []).filter(r => r.pasienId === anak.id);
+      document.getElementById("listPendampinganSaya").innerHTML = myReqs.map(r => `
+        <div class="list-item" style="flex-direction: column; align-items: stretch; gap: 0.4rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem;">
+            <span class="pill pill-sage" style="font-size: 0.7rem;">${r.topik} • ${r.metode}</span>
+            <span class="pill ${r.status === 'Dijadwalkan' || r.status === 'Selesai' ? 'pill-sage' : 'pill-amber'}" style="font-size: 0.7rem;">${r.status}</span>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-main);">“${r.pesan}”</p>
+          <span style="font-size: 0.72rem; color: var(--text-muted);">${r.tanggal}</span>
+          ${r.balasanPetugas ? `<div class="reply-bubble"><strong>💬 Balasan Pendamping SAK:</strong><br>${r.balasanPetugas}</div>` : `<div style="font-size: 0.76rem; color: var(--pink-deep); font-style: italic;">⏳ Menunggu balasan hangat dari Ibu Naf / Tim SAK...</div>`}
+        </div>
+      `).join("") || `<p class="stat-desc">Belum ada permintaan pendampingan personal. Jangan ragu untuk menghubungi kami kapan saja 🤍</p>`;
+
+      document.getElementById("listPesanSemangat").innerHTML = (data.pesanSemangatOrtu || []).map(m => `
+        <div class="list-item" style="padding: 0.85rem 1rem;">
+          <div>
+            <strong style="font-size: 0.84rem; color: var(--sage-deep);">${m.dari}</strong>
+            <span style="font-size: 0.72rem; color: var(--text-muted);"> • ${m.waktu}</span>
+            <p style="font-size: 0.84rem; color: var(--text-main); margin-top: 0.25rem;">${m.pesan}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function simpanDailyLog(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      data.pasien[anakIndex].dailyLogs = data.pasien[anakIndex].dailyLogs || [];
+      data.pasien[anakIndex].dailyLogs.unshift({
+        tanggal: "28 Nov 2026 (Baru)",
+        nafsuMakan: document.getElementById("logMakan").value,
+        gejala: document.getElementById("logGejala").value,
+        catatan: document.getElementById("logCatatan").value.trim()
+      });
+      saveSAKData(data);
+      e.target.reset();
+      renderOrangTua();
+      showToast("✅ Catatan kondisi harian tersimpan & dapat dilihat petugas!");
+    }
+
+    function tambahDream(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      data.pasien[anakIndex].dreams = data.pasien[anakIndex].dreams || [];
+      data.pasien[anakIndex].dreams.unshift(document.getElementById("inputDream").value.trim());
+      saveSAKData(data);
+      e.target.reset();
+      renderOrangTua();
+      showToast("🌈 Impian baru ditambahkan ke Dream Board ananda!");
+    }
+
+    function simpanJurnalOrtu(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      data.pasien[anakIndex].parentJournals = data.pasien[anakIndex].parentJournals || [];
+      data.pasien[anakIndex].parentJournals.unshift({
+        tanggal: "28 Nov 2026",
+        isi: document.getElementById("inputJurnalOrtu").value.trim()
+      });
+      saveSAKData(data);
+      e.target.reset();
+      renderOrangTua();
+      showToast("📓 Catatan jurnal pribadi tersimpan dengan aman.");
+    }
+
+    function kirimPesanSemangat(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      data.pesanSemangatOrtu = data.pesanSemangatOrtu || [];
+      data.pesanSemangatOrtu.unshift({
+        dari: data.pasien[anakIndex].namaOrtu,
+        waktu: "Baru saja",
+        pesan: document.getElementById("inputPesanSemangat").value.trim()
+      });
+      saveSAKData(data);
+      e.target.reset();
+      renderOrangTua();
+      showToast("💚 Pesan semangat Anda telah dibagikan ke sesama orang tua SAK!");
+    }
+
+
+    let selectedMoodLabel = "Tenang & Bersyukur";
+    let selectedMoodEmoji = "🌿";
+
+    function pilihMoodOrtu(label, emoji, el) {
+      selectedMoodLabel = label;
+      selectedMoodEmoji = emoji;
+      document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+
+    function simpanMoodOrtu(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      data.pasien[anakIndex].moodOrtu = {
+        label: selectedMoodLabel,
+        emoji: selectedMoodEmoji,
+        tanggal: "28 Nov 2026 (Baru)",
+        catatan: document.getElementById("catatanMoodOrtu").value.trim()
+      };
+      saveSAKData(data);
+      document.getElementById("catatanMoodOrtu").value = "";
+      renderOrangTua();
+      showToast("🤍 Terima kasih sudah berbagi. Tim SAK selalu ada untuk mendampingi Anda.");
+    }
+
+    function kirimPermintaanPendampingan(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      const anak = data.pasien[anakIndex];
+      data.permintaanPendampingan = data.permintaanPendampingan || [];
+      data.permintaanPendampingan.unshift({
+        id: "PND-0" + (data.permintaanPendampingan.length + 1),
+        pasienId: anak.id,
+        namaOrtu: anak.namaOrtu,
+        namaAnak: anak.nama,
+        tanggal: "28 Nov 2026 (Baru)",
+        topik: document.getElementById("pndTopik").value,
+        metode: document.getElementById("pndMetode").value,
+        pesan: document.getElementById("pndPesan").value.trim(),
+        status: "Menunggu Balasan",
+        balasanPetugas: ""
+      });
+      saveSAKData(data);
+      e.target.reset();
+      renderOrangTua();
+      showToast("💌 Permintaan pendampingan personal terkirim ke Ibu Naf & Tim SAK!");
+    }
+
+    function kirimPengingatWA() {
+      const anak = getSAKData().pasien[anakIndex];
+      showToast(`✅ Pengingat jadwal ${anak.nama} (${anak.jadwalBerikutnya}) dikirim ke WhatsApp!`);
+    }
+
+
+    let tempAvatar = "bunny";
+    let tempTema = "blend";
+
+    function terapkanTemaPersonalisasi(pers) {
+      if (pers.tema && pers.tema !== "blend") {
+        document.body.setAttribute("data-theme", pers.tema);
+      } else {
+        document.body.removeAttribute("data-theme");
+      }
+      document.body.classList.toggle("font-large", !!pers.fontBesar);
+    }
+
+    function openPersonalisasiModal() {
+      const data = getSAKData();
+      const anak = data.pasien[anakIndex];
+      const pers = anak.personalisasi || { panggilan: anak.namaOrtu, avatar: "bunny", tema: "blend", fontBesar: false, minat: "Mewarnai & Seni" };
+
+      tempAvatar = pers.avatar || "bunny";
+      tempTema = pers.tema || "blend";
+
+      document.getElementById("persPanggilan").value = pers.panggilan || anak.namaOrtu;
+      document.getElementById("persMinat").value = pers.minat || "Mewarnai & Seni";
+      document.getElementById("persFontBesar").checked = !!pers.fontBesar;
+
+      document.getElementById("avatarPickerGrid").innerHTML = Object.entries(SAK_AVATARS).map(([key, av]) => `
+        <div class="avatar-option ${key === tempAvatar ? 'selected' : ''}" onclick="pilihAvatarPers('${key}', this)">
+          ${getAvatarHTML(key, 48)}
+          <span>${av.label}</span>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".theme-chip").forEach(el => {
+        el.classList.toggle("selected", el.getAttribute("data-theme-opt") === tempTema);
+      });
+
+      document.getElementById("personalisasiModal").classList.add("open");
+    }
+
+    function closePersonalisasiModal() {
+      document.getElementById("personalisasiModal").classList.remove("open");
+    }
+
+    function pilihAvatarPers(key, el) {
+      tempAvatar = key;
+      document.querySelectorAll(".avatar-option").forEach(x => x.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+
+    function pilihTemaPers(tema, el) {
+      tempTema = tema;
+      document.querySelectorAll(".theme-chip").forEach(x => x.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+
+    function simpanPersonalisasi(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      data.pasien[anakIndex].personalisasi = {
+        selesai: true,
+        panggilan: document.getElementById("persPanggilan").value.trim(),
+        minat: document.getElementById("persMinat").value,
+        avatar: tempAvatar,
+        tema: tempTema,
+        fontBesar: document.getElementById("persFontBesar").checked
+      };
+      saveSAKData(data);
+      setSession("orang-tua", data.pasien[anakIndex].id, data.pasien[anakIndex].personalisasi.panggilan);
+      closePersonalisasiModal();
+      renderOrangTua();
+      showToast("✨ Personalisasi halaman pribadi Anda berhasil disimpan!");
+    }
+
+    renderOrangTua();
+
+    (function cekOnboardingPersonalisasi() {
+      if (anakIndex === -1) return;
+      const anak = getSAKData().pasien[anakIndex];
+      if (!anak.personalisasi || !anak.personalisasi.selesai) {
+        setTimeout(openPersonalisasiModal, 350);
+      }
+    })();
+  </script>
+</body>
+</html>

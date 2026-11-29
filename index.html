@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beranda — SAK RSSA Malang</title>
+  <link rel="stylesheet" href="css/style.css?v=24">
+</head>
+<body>
+  <div class="ambient-blob blob-sage"></div>
+  <div class="ambient-blob blob-pink"></div>
+  <div class="ambient-blob blob-mint"></div>
+  <div class="ambient-blob blob-gold"></div>
+
+  <div id="publicNavbarMount"></div>
+
+  <main class="container">
+    <!-- HERO VISUAL BENTO (LEBIH RINGAN, ADA ILUSTRASI SVG, TIDAK FULL TEKS) -->
+    <div class="bento-grid">
+      <div class="bento-card card-blend col-8 hero-visual-layout">
+        <div>
+          <div class="hero-badge"><span class="gold-dot">🎗️</span> Sahabat Anak Kanker • RSSA Malang</div>
+          <h1 class="hero-title" style="font-size: 2.2rem;">Temani Setiap <span>Langkah Kecil</span> dengan Tenang.</h1>
+          <p class="hero-subtitle" style="margin-bottom: 1.35rem;">
+            Bacaan motivasi, panduan <em>rest day</em>, galeri bermain, dan portal <strong>Health &amp; Grow Journey</strong> pribadi untuk keluarga SAK.
+          </p>
+          <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+            <button class="btn btn-sak" onclick="openLoginModal()">🔐 Masuk Portal Pribadi</button>
+            <a href="pendampingan.html" class="btn btn-soft">🌸 Bacaan &amp; Aktivitas</a>
+          </div>
+        </div>
+        <div id="heroIllustrationMount"></div>
+      </div>
+
+      <div class="col-4" style="display: flex; flex-direction: column; gap: 1.25rem;">
+        <div class="bento-card card-sage card-gold-accent" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+          <span class="card-label">Pasien Anak &amp; Bed Aktif</span>
+          <div style="display: flex; align-items: center; gap: 0.7rem;">
+            <span class="stat-number">114</span>
+            <span class="pill pill-sage">Bed Aktif</span>
+          </div>
+          <p class="stat-desc">~200 anak (&lt;17 thn, mayoritas TK) • Kanker, Ginjal &amp; Autoimun.</p>
+        </div>
+
+        <div class="bento-card card-pink" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+          <span class="card-label">RSUD Dr. Saiful Anwar</span>
+          <div style="display: flex; align-items: center; gap: 0.7rem;">
+            <span class="stat-number">#3</span>
+            <span class="pill pill-gold">⭐ Se-Jawa Timur</span>
+          </div>
+          <p class="stat-desc">Pendampingan fisik &amp; mental anak beserta empati untuk orang tua.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- EKSPLORASI MENU PUBLIK (RINGKAS & VISUAL) -->
+    <div class="section-heading">
+      <div>
+        <span class="card-label">Eksplorasi Tanpa Login</span>
+        <h2>Pilih Ruang yang Ingin Anda Kunjungi</h2>
+      </div>
+    </div>
+
+    <div class="bento-grid">
+      <a href="pendampingan.html" class="bento-card card-pink article-card col-3">
+        <div>
+          <div style="font-size: 2.1rem; margin-bottom: 0.6rem;">🫂</div>
+          <h3 style="color: var(--pink-deep); margin-bottom: 0.3rem; font-size: 1.12rem;">Pendampingan Ortu</h3>
+          <p class="stat-desc">Bacaan motivasi, ide aktivitas, napas tenang &amp; sharing circle.</p>
+        </div>
+        <div style="margin-top: 0.9rem; font-weight: 700; color: var(--pink-deep); font-size: 0.82rem;">Jelajahi →</div>
+      </a>
+
+      <a href="panduan.html" class="bento-card card-sage article-card col-3">
+        <div>
+          <div style="font-size: 2.1rem; margin-bottom: 0.6rem;">🥣</div>
+          <h3 style="color: var(--sage-deep); margin-bottom: 0.3rem; font-size: 1.12rem;">Panduan Perawatan</h3>
+          <p class="stat-desc">Tips nutrisi rest day 1 minggu &amp; checklist kontrol RSSA.</p>
+        </div>
+        <div style="margin-top: 0.9rem; font-weight: 700; color: var(--sage-primary); font-size: 0.82rem;">Buka Panduan →</div>
+      </a>
+
+      <a href="kegiatan.html" class="bento-card article-card col-3">
+        <div>
+          <div style="font-size: 2.1rem; margin-bottom: 0.6rem;">🎨</div>
+          <h3 style="color: var(--sage-deep); margin-bottom: 0.3rem; font-size: 1.12rem;">Kegiatan &amp; Galeri</h3>
+          <p class="stat-desc">Jadwal bermain mingguan &amp; album foto keceriaan anak.</p>
+        </div>
+        <div style="margin-top: 0.9rem; font-weight: 700; color: var(--sage-deep); font-size: 0.82rem;">Lihat Galeri →</div>
+      </a>
+
+      <a href="kisah.html" class="bento-card card-gold-accent article-card col-3">
+        <div>
+          <div style="font-size: 2.1rem; margin-bottom: 0.6rem;">🌸</div>
+          <h3 style="color: var(--sage-deep); margin-bottom: 0.3rem; font-size: 1.12rem;">Kisah &amp; Tentang</h3>
+          <p class="stat-desc">Suara semangat keluarga SAK &amp; info relawan/donatur.</p>
+        </div>
+        <div style="margin-top: 0.9rem; font-weight: 700; color: var(--sage-deep); font-size: 0.82rem;">Baca Kisah →</div>
+      </a>
+    </div>
+
+    <!-- ARTIKEL MOTIVASI POPULER DENGAN COVER ILUSTRASI -->
+    <div class="section-heading">
+      <div>
+        <span class="card-label">Bacaan Hangat Minggu Ini</span>
+        <h2>Artikel Motivasi Populer ✨</h2>
+      </div>
+      <a href="pendampingan.html" class="btn btn-soft btn-sm">Semua Bacaan &amp; Aktivitas →</a>
+    </div>
+
+    <div class="bento-grid" id="berandaArtikelPopuler"></div>
+  </main>
+
+  <div id="publicFooterMount"></div>
+
+  <script src="js/visuals.js?v=24"></script>
+  <script src="js/app.js?v=24"></script>
+  <script>
+    mountPublicChrome("beranda");
+    document.getElementById("heroIllustrationMount").innerHTML = getHeroIllustrationSVG();
+
+    (function renderPopulerBeranda() {
+      const list = (getSAKData().artikelMotivasi || []).slice(0, 3);
+      document.getElementById("berandaArtikelPopuler").innerHTML = list.map((art, idx) => `
+        <div class="bento-card article-card col-4" onclick="openMotivasiModal('${art.id}')">
+          <div>
+            <div class="card-cover">${renderArticleCoverHTML(art)}</div>
+            <div class="article-meta">
+              <span class="source-badge">🏛️ ${art.sumberResmi}</span>
+              <span>⏱️ ${art.waktuBaca}</span>
+            </div>
+            <h3 style="font-family: 'Quicksand', sans-serif; color: var(--sage-deep); font-size: 1.06rem; line-height: 1.32; margin-bottom: 0.4rem;">${art.judul}</h3>
+            <p class="stat-desc" style="font-size: 0.82rem;">${art.ringkasan}</p>
+          </div>
+          <div class="source-strip">
+            <span style="color: var(--text-muted);">🌐 ${art.domainResmi}</span>
+            <strong style="color: var(--pink-deep);">Lihat Preview →</strong>
+          </div>
+        </div>
+      `).join("");
+    })();
+  </script>
+</body>
+</html>

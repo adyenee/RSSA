@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dasbor Kendali Petugas — SAK RSSA Malang</title>
+  <link rel="stylesheet" href="css/style.css?v=24">
+</head>
+<body>
+  <div class="ambient-blob blob-sage"></div>
+  <div class="ambient-blob blob-pink"></div>
+  <div class="ambient-blob blob-gold"></div>
+
+  <!-- Navbar Privat Petugas -->
+  <div class="navbar-wrap">
+    <nav class="navbar">
+      <div class="brand">
+        <div class="brand-icon"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 10C22.5 10 16 16.8 16 25.5C16 34 24 40.5 34.5 47.5L47 54L41.5 45.5L46 41.5C38.5 37 26.5 31 26.5 24.5C26.5 20.8 29 18.2 32 18.2C35 18.2 37.5 20.8 37.5 24.5C37.5 28.2 34 32.5 29.5 36.5L18.5 52.5L26 49.5L27.5 56L36 42.5C43 36.8 48 31.8 48 25.5C48 16.8 41.5 10 32 10Z" fill="#FFC700"/></svg></div>
+        <div>
+          <span>Dasbor Petugas SAK</span>
+          <span class="brand-sub">Pusat Kendali Pasien, Relawan, Album &amp; Inventaris</span>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <span class="session-pill" id="labelAkunPetugas">🩺 Petugas SAK</span>
+        <button class="btn btn-logout" onclick="logout()">Keluar</button>
+      </div>
+    </nav>
+  </div>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Pusat Kendali Terpadu SAK RSSA 🌸</h1>
+        <p>Pengelolaan satu pintu yang rapi untuk database anak, akun orang tua, album kegiatan, kuota relawan, dan inventaris berkategori.</p>
+      </div>
+      <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
+        <button class="btn btn-sak btn-sm" onclick="eksporPasienCSV()">📄 Ekspor Pasien (.CSV)</button>
+        <button class="btn btn-pink btn-sm" onclick="eksporStokCSV()">📦 Ekspor Inventaris (.CSV)</button>
+      </div>
+    </div>
+
+    <!-- Ringkasan Statistik 4 Kolom -->
+    <div class="bento-grid" style="margin-bottom: 1.5rem;">
+      <div class="bento-card card-sage col-3">
+        <span class="card-label">Pasien Aktif Terdata</span>
+        <div class="stat-number" id="statTotalPasien">0</div>
+        <p class="stat-desc">Usia &lt;17 thn (Kanker, Ginjal, Autoimun)</p>
+      </div>
+      <div class="bento-card card-pink col-3">
+        <span class="card-label">Hadir Bermain Hari Ini</span>
+        <div class="stat-number" id="statHadirHariIni">0</div>
+        <p class="stat-desc">Tercatat lewat E-Presensi SAK</p>
+      </div>
+      <div class="bento-card card-gold-accent col-3">
+        <span class="card-label">Kuota Relawan (Ruang / Taman)</span>
+        <div class="stat-number" id="statKuotaRingkas">7 / 12</div>
+        <p class="stat-desc">Batas 10 ruang • 20 taman</p>
+      </div>
+      <div class="bento-card col-3">
+        <span class="card-label">Stok Perlu Restock</span>
+        <div class="stat-number" id="statStokMenipis">0</div>
+        <p class="stat-desc">Item di bawah batas minimum</p>
+      </div>
+    </div>
+
+    <!-- Tab Navigasi Rapi -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('tab-pasien', this)">👶 Pasien &amp; E-Presensi</button>
+      <button class="tab-btn" onclick="switchTab('tab-kegiatan', this)">📸 Jadwal &amp; Album Ortu</button>
+      <button class="tab-btn" onclick="switchTab('tab-relawan', this)">🤝 Relawan &amp; Kuota SOP</button>
+      <button class="tab-btn" onclick="switchTab('tab-pendampingan', this)">🤍 Pendampingan Ortu</button>
+      <button class="tab-btn" onclick="switchTab('tab-stok', this)">📦 Inventaris &amp; Logistik</button>
+    </div>
+
+    <!-- =====================================================
+         TAB 1: DATABASE PASIEN, E-PRESENSI, EDIT & MANIK
+         ===================================================== -->
+    <div id="tab-pasien" class="bento-grid tab-section active">
+      <div class="bento-card col-8">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+          <div>
+            <span class="card-label">Database Terpusat &amp; Absensi Harian</span>
+            <h3 style="color: var(--sage-deep);">Daftar Pasien Anak</h3>
+          </div>
+          <input type="text" id="cariPasien" class="form-control" style="max-width: 240px; padding: 0.55rem 0.95rem;" placeholder="🔍 Cari nama anak / ortu..." oninput="renderPetugas()">
+        </div>
+
+        <div class="filter-pills">
+          <button class="filter-pill active" onclick="setFilterPasien('Semua', this)">Semua</button>
+          <button class="filter-pill" onclick="setFilterPasien('Kanker', this)">Kanker</button>
+          <button class="filter-pill" onclick="setFilterPasien('Ginjal', this)">Ginjal</button>
+          <button class="filter-pill" onclick="setFilterPasien('Autoimun', this)">Autoimun</button>
+        </div>
+
+        <div id="daftarPasienPetugas"></div>
+      </div>
+
+      <!-- Form Tambah Pasien Baru + Buat Akun Ortu (No HP + Password) -->
+      <div class="bento-card card-pink col-4">
+        <span class="card-label">Sirkulasi Pasien Cepat</span>
+        <h3 style="color: var(--pink-deep); margin-bottom: 1rem;">+ Daftarkan Pasien Baru</h3>
+        <form onsubmit="tambahPasienBaru(event)">
+          <div class="form-group">
+            <label>Nama Anak</label>
+            <input type="text" id="pNama" class="form-control" placeholder="Contoh: Adik Rafi" required>
+          </div>
+          <div class="form-group">
+            <label>Usia &amp; Kategori</label>
+            <div class="form-row">
+              <input type="text" id="pUsia" class="form-control" placeholder="5 Tahun (TK)" required>
+              <select id="pKategori" class="form-control">
+                <option value="Kanker">Kanker</option>
+                <option value="Ginjal">Ginjal</option>
+                <option value="Autoimun">Autoimun</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Nama Orang Tua</label>
+            <input type="text" id="pOrtu" class="form-control" placeholder="Contoh: Bunda Dewi" required>
+          </div>
+          <div class="form-group">
+            <label>Akun Login Orang Tua (No. HP &amp; Kata Sandi)</label>
+            <div class="form-row">
+              <input type="tel" id="pHp" class="form-control" placeholder="081234567804" required>
+              <input type="text" id="pPass" class="form-control" placeholder="Sandi (mis. rafi123)" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Preferensi Psikologis Anak</label>
+            <input type="text" id="pMood" class="form-control" placeholder="Misal: Ingin ditemani / Sensitif" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Simpan &amp; Aktifkan Akun Ortu</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         TAB 2: JADWAL KEGIATAN & ALBUM FOTO ORTU
+         ===================================================== -->
+    <div id="tab-kegiatan" class="bento-grid tab-section">
+      <div class="bento-card card-sage col-5">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem;">
+          <span class="card-label" style="margin: 0;">Dokumentasi Kegiatan &amp; Saluran WA</span>
+          <a href="https://whatsapp.com/channel/0029Vb9AXeWCnA80Yt4SUe3z" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm">📢 Buka Saluran WA ↗</a>
+        </div>
+        <h3 style="color: var(--sage-deep); margin-bottom: 1rem;">📤 Unggah Foto ke Album</h3>
+        <form onsubmit="tambahAlbum(event)">
+          <div class="form-group">
+            <label>Judul Kegiatan Hari Ini</label>
+            <input type="text" id="judulFoto" class="form-control" placeholder="Contoh: Melukis Bunga Bersama Kakak Relawan" required>
+          </div>
+          <div class="form-group">
+            <label>Cerita Singkat untuk Orang Tua</label>
+            <textarea id="deskripsiFoto" class="form-control" rows="2" placeholder="Ceritakan semangat & keceriaan anak hari ini..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Preview Foto / Template Ilustrasi</label>
+            <div id="albumUploadPreview" class="upload-preview-box"></div>
+            <input type="file" id="fileFoto" class="form-control" accept="image/*" onchange="updateAlbumUploadPreview()" style="margin-bottom: 0.5rem;">
+            <select id="temaFoto" class="form-control" onchange="updateAlbumUploadPreview()">
+              <option value="painting">🎨 Template: Melukis &amp; Origami Ruang SAK</option>
+              <option value="garden">🧸 Template: Mendongeng di Taman RSSA</option>
+              <option value="selfcare">🌸 Template: Meronce Manik &amp; Balok Edukasi</option>
+              <option value="sunshine">🌟 Template: Kelas Gambar Bintang Harapan</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-pink" style="width: 100%;">Publikasikan ke Album</button>
+        </form>
+      </div>
+
+      <div class="bento-card col-7">
+        <span class="card-label">Penjadwalan Kegiatan Mingguan</span>
+        <h3 style="color: var(--sage-deep); margin-bottom: 1rem;">🗓️ Kelola Agenda Bermain SAK</h3>
+        <form onsubmit="tambahJadwalBaru(event)" style="margin-bottom: 1.2rem;">
+          <div class="form-row" style="margin-bottom: 0.65rem;">
+            <input type="text" id="jHari" class="form-control" placeholder="Hari (mis. Kamis)" required>
+            <input type="text" id="jJam" class="form-control" placeholder="09.00 - 11.00 WIB" required>
+          </div>
+          <div class="form-row" style="margin-bottom: 0.75rem;">
+            <input type="text" id="jJudul" class="form-control" placeholder="Nama Kegiatan" required>
+            <select id="jLokasi" class="form-control">
+              <option value="Ruang Bermain SAK">Ruang Bermain SAK</option>
+              <option value="Taman Terbuka RSSA">Taman Terbuka RSSA</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">+ Tambahkan Agenda</button>
+        </form>
+        <div id="listJadwalPetugas"></div>
+      </div>
+
+      <!-- Daftar Album Terpublikasi (Bisa Dikelola / Dihapus) -->
+      <div class="bento-card col-12">
+        <span class="card-label">Arsip Dokumentasi Terpublikasi</span>
+        <h3 style="color: var(--sage-deep); margin-bottom: 0.5rem;">Album Foto Aktif di Halaman Orang Tua &amp; Publik</h3>
+        <div class="gallery-grid" id="listAlbumPetugas"></div>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         TAB 3: MANAJEMEN RELAWAN & KUOTA SOP
+         ===================================================== -->
+    <div id="tab-relawan" class="bento-grid tab-section">
+      <div class="bento-card card-sage col-6">
+        <span class="card-label">Kuota Ruangan SAK (Ruang Sempit • Max 10)</span>
+        <div class="stat-number" id="kuotaRuangText">7 / 10 Orang</div>
+        <div class="progress-track"><div id="barRuang" class="progress-fill" style="width: 70%;"></div></div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button class="btn btn-primary btn-sm" onclick="ubahKuota('ruangan', 1)">+1 Orang</button>
+          <button class="btn btn-soft btn-sm" onclick="ubahKuota('ruangan', -1)">-1 Orang</button>
+          <button class="btn btn-logout btn-sm" onclick="resetKuota('ruangan')">Reset Harian</button>
+        </div>
+      </div>
+
+      <div class="bento-card card-pink col-6">
+        <span class="card-label">Kuota Area Taman Terbuka RSSA (Max 20)</span>
+        <div class="stat-number" id="kuotaTamanText">12 / 20 Orang</div>
+        <div class="progress-track"><div id="barTaman" class="progress-fill" style="width: 60%;"></div></div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button class="btn btn-pink btn-sm" onclick="ubahKuota('taman', 1)">+1 Orang</button>
+          <button class="btn btn-soft btn-sm" onclick="ubahKuota('taman', -1)">-1 Orang</button>
+          <button class="btn btn-logout btn-sm" onclick="resetKuota('taman')">Reset Harian</button>
+        </div>
+      </div>
+
+      <div class="bento-card col-5">
+        <span class="card-label">SOP Relawan (Min. 3x Datang • Permainan Beda)</span>
+        <h3 style="color: var(--sage-deep); margin-bottom: 1rem;">Catat Kunjungan Relawan</h3>
+        <form onsubmit="catatRelawanBaru(event)">
+          <div class="form-group">
+            <label>Nama Relawan / Komunitas</label>
+            <input type="text" id="namaRelawanInput" class="form-control" placeholder="Contoh: Komunitas Malang Peduli" required>
+          </div>
+          <div class="form-group">
+            <label>Lokasi &amp; Jumlah Pengunjung</label>
+            <div class="form-row">
+              <select id="lokasiRelawanInput" class="form-control">
+                <option value="Ruangan SAK">Ruangan SAK (Max 10)</option>
+                <option value="Taman RSSA">Taman RSSA (Max 20)</option>
+              </select>
+              <input type="number" id="jumlahRelawanInput" class="form-control" value="3" min="1" max="20" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Variasi Permainan (Otomatis Cek Duplikat)</label>
+            <input type="text" id="permainanRelawanInput" class="form-control" placeholder="Contoh: Tebak Gambar Hewan" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">✅ Validasi &amp; Simpan Kunjungan</button>
+        </form>
+      </div>
+
+      <div class="bento-card col-7">
+        <span class="card-label">Log Kunjungan Relawan</span>
+        <div id="daftarKunjunganRelawan" style="margin-bottom: 1.35rem;"></div>
+        <span class="card-label">Panduan Kondisi Emosional Anak Hadir Hari Ini (Untuk Relawan)</span>
+        <div id="panduanAnakUntukRelawan"></div>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         TAB 5: PENDAMPINGAN ORANG TUA (SINYAL EMPATI & BALASAN 1-ON-1)
+         ===================================================== -->
+    <div id="tab-pendampingan" class="bento-grid tab-section">
+      <!-- Daftar Permintaan Pendampingan Personal dari Orang Tua -->
+      <div class="bento-card col-7">
+        <span class="card-label">Layanan Empati 1-on-1 (Privat)</span>
+        <h3 style="color: var(--pink-deep); margin-bottom: 0.4rem;">Permintaan Pendampingan &amp; Curhat Orang Tua 🫂</h3>
+        <p class="stat-desc" style="margin-bottom: 1rem;">Balasan Anda otomatis tampil di halaman pribadi masing-masing orang tua.</p>
+        <div id="daftarPermintaanPendampingan"></div>
+      </div>
+
+      <!-- Sinyal Kondisi Hati Orang Tua & Jadwal Sharing Circle -->
+      <div class="col-5" style="display: flex; flex-direction: column; gap: 1.25rem;">
+        <div class="bento-card card-pink">
+          <span class="card-label">Deteksi Dini Empati Orang Tua</span>
+          <h3 style="color: var(--pink-deep); margin-bottom: 0.8rem;">Kondisi Hati Orang Tua Hari Ini 🤍</h3>
+          <div id="daftarMoodOrtuPetugas"></div>
+        </div>
+
+        <div class="bento-card card-sage">
+          <span class="card-label">Tampil di Halaman Publik Pendampingan</span>
+          <h3 style="color: var(--sage-deep); margin-bottom: 0.85rem;">+ Tambah Sesi Sharing Circle Ortu</h3>
+          <form onsubmit="tambahSesiPendampingan(event)">
+            <div class="form-row" style="margin-bottom: 0.65rem;">
+              <input type="text" id="spHari" class="form-control" placeholder="Hari (mis. Jumat)" required>
+              <input type="text" id="spJam" class="form-control" placeholder="10.00 - 11.00 WIB" required>
+            </div>
+            <div class="form-group">
+              <input type="text" id="spJudul" class="form-control" placeholder="Judul Sesi Pendampingan" required>
+            </div>
+            <div class="form-group">
+              <input type="text" id="spLokasi" class="form-control" placeholder="Lokasi (Ruang SAK / Taman / WA)" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">Publikasikan ke Halaman Pendampingan</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Mini CMS: Kurasi & Tambah Artikel Official (Dengan Preview + Link Resmi) -->
+      <div class="bento-card card-gold-accent col-5">
+        <span class="card-label">Kurasi Bacaan Resmi • Tampil di Beranda &amp; Portal Ortu</span>
+        <h3 style="color: var(--sak-charcoal); margin-bottom: 0.85rem;">🌐 + Tambah Artikel Official</h3>
+        <form onsubmit="tambahArtikelOfficial(event)">
+          <div class="form-group">
+            <label>Judul Artikel Resmi</label>
+            <input type="text" id="artJudul" class="form-control" placeholder="Contoh: Tips Nutrisi Anak Saat Kemoterapi" required>
+          </div>
+          <div class="form-group">
+            <label>Nama Sumber Resmi &amp; Fallback Ilustrasi</label>
+            <div class="form-row">
+              <input type="text" id="artSumber" class="form-control" placeholder="Kemenkes RI / IDAI / YKAKI" required>
+              <select id="artCover" class="form-control" onchange="updateArtikelPhotoPreview()">
+                <option value="selfcare">🌷 Ilustrasi Self-Care</option>
+                <option value="sunshine">🌤️ Ilustrasi Harapan</option>
+                <option value="painting">🎨 Ilustrasi Bermain</option>
+                <option value="calmcloud">☁️ Ilustrasi Tenang</option>
+                <option value="community">🫂 Ilustrasi Komunitas</option>
+                <option value="garden">🌿 Ilustrasi Taman</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Foto Cover Asli (Unggah File atau Tempel Link Gambar)</label>
+            <div id="artikelUploadPreview" class="upload-preview-box" style="height: 125px;"></div>
+            <input type="file" id="artFotoFile" class="form-control" accept="image/*" onchange="updateArtikelPhotoPreview()" style="margin-bottom: 0.45rem;">
+            <input type="text" id="artFotoUrl" class="form-control" placeholder="Atau tempel URL gambar / path (mis. img/artikel-1.jpg)" oninput="updateArtikelPhotoPreview()">
+          </div>
+          <div class="form-group">
+            <label>Link URL Artikel Asli (https://...)</label>
+            <input type="url" id="artUrl" class="form-control" placeholder="https://ayosehat.kemkes.go.id/..." required>
+          </div>
+          <div class="form-group">
+            <label>Ringkasan Preview (Tampil di Kartu &amp; Pop-up)</label>
+            <textarea id="artRingkasan" class="form-control" rows="2" placeholder="Tulis ringkasan singkat agar orang tua tahu isi artikelnya sebelum membuka link..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Kutipan Penguat Singkat (Opsional)</label>
+            <input type="text" id="artKutipan" class="form-control" placeholder="Satu kalimat penguat dari artikel tersebut">
+          </div>
+          <button type="submit" class="btn btn-sak" style="width: 100%;">Publikasikan Artikel Official ✨</button>
+        </form>
+      </div>
+
+      <div class="bento-card col-7">
+        <span class="card-label">Daftar Artikel Official Aktif</span>
+        <h3 style="color: var(--sage-deep); margin-bottom: 0.85rem;">Arsip Bacaan Terverifikasi</h3>
+        <div id="daftarArtikelOfficialPetugas"></div>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         TAB 4: INVENTARIS BERKATEGORI (TABEL RAPI) & LOG MUTASI
+         ===================================================== -->
+    <div id="tab-stok" class="bento-grid tab-section">
+      <!-- Tabel Daftar Stok Full-Width agar Keterangan Sangat Mudah Dibaca -->
+      <div class="bento-card col-12">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.9rem;">
+          <div>
+            <span class="card-label">Inventaris Terpusat (Pengganti Excel Manual)</span>
+            <h3 style="color: var(--sage-deep);">Tabel Daftar Stok Barang &amp; Donasi</h3>
+          </div>
+          <input type="text" id="cariStok" class="form-control" style="max-width: 260px; padding: 0.55rem 0.95rem;" placeholder="🔍 Cari nama barang / keterangan..." oninput="renderPetugas()">
+        </div>
+
+        <!-- Filter Jenis Barang -->
+        <div class="filter-pills">
+          <button class="filter-pill active" onclick="setFilterStok('Semua', this)">Semua Jenis</button>
+          <button class="filter-pill" onclick="setFilterStok('Makanan & Nutrisi', this)">🥣 Makanan &amp; Nutrisi</button>
+          <button class="filter-pill" onclick="setFilterStok('Hadiah & Mainan', this)">🎁 Hadiah &amp; Mainan</button>
+          <button class="filter-pill" onclick="setFilterStok('Perlengkapan Medis', this)">🩺 Medis</button>
+          <button class="filter-pill" onclick="setFilterStok('ATK & Edukasi', this)">🎨 ATK &amp; Edukasi</button>
+          <button class="filter-pill" onclick="setFilterStok('Kebutuhan Harian', this)">🧼 Harian</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="sak-table">
+            <thead>
+              <tr>
+                <th>Jenis Barang</th>
+                <th>Nama Barang</th>
+                <th style="text-align: center;">Sisa Stok</th>
+                <th style="text-align: center;">Status</th>
+                <th>Keterangan</th>
+                <th style="text-align: right;">Aksi Cepat</th>
+              </tr>
+            </thead>
+            <tbody id="daftarStok"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Form Tambah Item Inventaris Berkategori -->
+      <div class="bento-card card-sage col-5">
+        <span class="card-label">Input Barang Masuk Baru</span>
+        <h3 style="color: var(--sage-deep); margin-bottom: 1rem;">+ Tambah Item Inventaris</h3>
+        <form onsubmit="tambahItemStokBaru(event)">
+          <div class="form-group">
+            <label>Jenis / Kategori Barang</label>
+            <select id="sJenis" class="form-control" required>
+              <option value="Makanan & Nutrisi">🥣 Makanan &amp; Nutrisi</option>
+              <option value="Hadiah & Mainan">🎁 Hadiah &amp; Mainan</option>
+              <option value="Perlengkapan Medis">🩺 Perlengkapan Medis</option>
+              <option value="ATK & Edukasi">🎨 ATK &amp; Edukasi</option>
+              <option value="Kebutuhan Harian">🧼 Kebutuhan Harian</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nama Barang / Donasi</label>
+            <input type="text" id="sNama" class="form-control" placeholder="Contoh: Susu UHT / Boneka Beruang" required>
+          </div>
+          <div class="form-group">
+            <label>Jumlah Awal &amp; Satuan</label>
+            <div class="form-row">
+              <input type="number" id="sJumlah" class="form-control" value="15" min="1" required>
+              <input type="text" id="sSatuan" class="form-control" placeholder="Pack / Box / Pcs" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Batas Stok Minimum (Peringatan Restock)</label>
+            <input type="number" id="sMin" class="form-control" value="8" min="1" required>
+          </div>
+          <div class="form-group">
+            <label>Keterangan / Tanggal Kedaluwarsa / Sumber Donasi</label>
+            <input type="text" id="sCatatan" class="form-control" placeholder="Misal: Exp Des 2027 • Donasi Komunitas">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Simpan ke Inventaris</button>
+        </form>
+      </div>
+
+      <!-- Riwayat Mutasi Barang Masuk & Keluar dalam Bentuk Tabel -->
+      <div class="bento-card col-7">
+        <span class="card-label">Audit Trail Otomatis</span>
+        <h3 style="color: var(--sage-deep); margin-bottom: 0.9rem;">Riwayat Barang Masuk &amp; Keluar</h3>
+        <div class="table-responsive">
+          <table class="sak-table sak-table-compact">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Tipe</th>
+                <th>Nama Barang</th>
+                <th style="text-align: center;">Jml</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="daftarLogStok"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL EDIT DETAIL PASIEN & AKUN ORTU -->
+  <div id="editPasienModal" class="modal-overlay" onclick="if(event.target.id==='editPasienModal') closeEditModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeEditModal()">✕</button>
+      <span class="pill pill-sage" style="margin-bottom: 0.65rem;">✏️ Perbarui Data Pasien</span>
+      <h2 id="editModalJudul" style="font-family: 'Quicksand', sans-serif; color: var(--sage-deep); font-size: 1.45rem; margin-bottom: 1rem;">Edit Pasien</h2>
+      <form onsubmit="simpanEditPasien(event)">
+        <input type="hidden" id="editIdx">
+        <div class="form-group">
+          <label>Status Kestabilan &amp; Siklus Perawatan (1–4)</label>
+          <div class="form-row">
+            <select id="editStatusKemo" class="form-control">
+              <option value="Stabil — Lanjut Kemo">Stabil — Lanjut Kemo</option>
+              <option value="Rest Day (1 Minggu)">Rest Day (1 Minggu)</option>
+              <option value="Fokus Kestabilan">Fokus Kestabilan</option>
+            </select>
+            <select id="editSiklus" class="form-control">
+              <option value="1">Tahap 1: Fase Awal</option>
+              <option value="2">Tahap 2: Rest Day 1 Mgg</option>
+              <option value="3">Tahap 3: Evaluasi Lab</option>
+              <option value="4">Tahap 4: Siklus Lanjutan</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Jadwal Kemo / Kontrol Berikutnya</label>
+          <input type="text" id="editJadwal" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Catatan Medis / Evaluasi untuk Orang Tua</label>
+          <textarea id="editCatatan" class="form-control" rows="2" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Preferensi Psikologis / Mood Anak</label>
+          <input type="text" id="editMood" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Akun Login Orang Tua (No. HP &amp; Kata Sandi)</label>
+          <div class="form-row">
+            <input type="tel" id="editHp" class="form-control" required>
+            <input type="text" id="editPass" class="form-control" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.35rem;">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL GANTI FOTO COVER ARTIKEL OFFICIAL -->
+  <div id="gantiFotoArtikelModal" class="modal-overlay" onclick="if(event.target.id==='gantiFotoArtikelModal') closeGantiFotoArtikel()">
+    <div class="modal-box" style="max-width: 480px;">
+      <button class="modal-close" onclick="closeGantiFotoArtikel()">✕</button>
+      <span class="pill pill-sak" style="margin-bottom: 0.6rem;">📷 Pasang Foto Asli Artikel</span>
+      <h2 id="gantiFotoJudul" style="font-family: 'Quicksand', sans-serif; color: var(--sage-deep); font-size: 1.3rem; margin-bottom: 0.8rem;">Ganti Foto Cover</h2>
+      <form onsubmit="simpanFotoArtikel(event)">
+        <input type="hidden" id="gantiFotoIdx">
+        <div id="gantiFotoPreview" class="upload-preview-box" style="height: 165px;"></div>
+        <div class="form-group">
+          <label>Unggah Foto Asli dari Laptop / HP (.jpg, .png, .webp)</label>
+          <input type="file" id="gantiFotoFile" class="form-control" accept="image/*" onchange="previewModalGantiFoto()">
+        </div>
+        <div class="form-group">
+          <label>Atau Tempel URL Gambar / Path Folder (mis. img/artikel-1.jpg)</label>
+          <input type="text" id="gantiFotoUrlInput" class="form-control" placeholder="https://... atau img/artikel-1.jpg" oninput="previewModalGantiFoto()">
+        </div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.6rem;">
+          <button type="submit" class="btn btn-sak" style="flex: 1;">Simpan Foto Cover ✨</button>
+          <button type="button" class="btn btn-logout btn-sm" onclick="resetFotoArtikelKeIlustrasi()">Reset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/visuals.js?v=24"></script>
+  <script src="js/app.js?v=24"></script>
+  <script>
+    const session = requireRole("petugas");
+    if (session) {
+      document.getElementById("labelAkunPetugas").textContent = `🩺 ${session.userName}`;
+    }
+
+    let filterPasienAktif = "Semua";
+    let filterStokAktif = "Semua";
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-section").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btnEl.classList.add("active");
+    }
+
+    function setFilterPasien(kat, btnEl) {
+      filterPasienAktif = kat;
+      btnEl.parentElement.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderPetugas();
+    }
+
+    function setFilterStok(jenis, btnEl) {
+      filterStokAktif = jenis;
+      btnEl.parentElement.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderPetugas();
+    }
+
+    function badgeJenisStok(jenis) {
+      const map = {
+        "Makanan & Nutrisi": { cls: "pill-amber", icon: "🥣" },
+        "Hadiah & Mainan": { cls: "pill-pink", icon: "🎁" },
+        "Perlengkapan Medis": { cls: "pill-sky", icon: "🩺" },
+        "ATK & Edukasi": { cls: "pill-lavender", icon: "🎨" },
+        "Kebutuhan Harian": { cls: "pill-sage", icon: "🧼" }
+      };
+      const cfg = map[jenis] || { cls: "pill-sage", icon: "📦" };
+      return `<span class="pill ${cfg.cls}" style="font-size: 0.7rem; padding: 0.2rem 0.6rem;">${cfg.icon} ${jenis}</span>`;
+    }
+
+    function renderPetugas() {
+      if (!session) return;
+      const data = getSAKData();
+      const kwPasien = (document.getElementById("cariPasien")?.value || "").toLowerCase();
+      const kwStok = (document.getElementById("cariStok")?.value || "").toLowerCase();
+
+      // Stat Cards
+      document.getElementById("statTotalPasien").textContent = data.pasien.length;
+      document.getElementById("statHadirHariIni").textContent = data.pasien.filter(p => p.hadirHariIni).length;
+      document.getElementById("statKuotaRingkas").textContent = `${data.relawan.kuotaRuangan} / ${data.relawan.kuotaTaman}`;
+      document.getElementById("statStokMenipis").textContent = data.stok.filter(s => s.jumlah <= s.minStok).length;
+
+      // Render Pasien (Layout Rapi 2-Baris)
+      const filteredPasien = data.pasien
+        .map((p, idx) => ({ ...p, originalIdx: idx }))
+        .filter(p => {
+          const matchKat = filterPasienAktif === "Semua" || p.kategori === filterPasienAktif;
+          const matchKw = p.nama.toLowerCase().includes(kwPasien) || p.namaOrtu.toLowerCase().includes(kwPasien);
+          return matchKat && matchKw;
+        });
+
+      document.getElementById("daftarPasienPetugas").innerHTML = filteredPasien.map(p => {
+        const lastLog = p.dailyLogs && p.dailyLogs[0] ? `${p.dailyLogs[0].nafsuMakan} (${p.dailyLogs[0].gejala})` : "Belum ada check-in";
+        let stCls = "pill-sage";
+        if (p.statusKemo.includes("Rest Day")) stCls = "pill-amber";
+        if (p.statusKemo.includes("Fokus")) stCls = "pill-pink";
+
+        return `
+        <div class="patient-row-card">
+          <div class="patient-row-top">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <strong style="font-size: 1.02rem; color: var(--sage-deep);">${p.nama}</strong>
+                <span class="pill pill-sage" style="font-size: 0.7rem; padding: 0.18rem 0.6rem;">${p.kategori}</span>
+                <span class="pill ${stCls}" style="font-size: 0.7rem; padding: 0.18rem 0.6rem;">${p.statusKemo}</span>
+              </div>
+              <div style="font-size: 0.81rem; color: var(--text-muted); margin-top: 0.35rem;">
+                ${p.usia} • Ortu: <strong>${p.namaOrtu}</strong> (HP: ${p.kodeAkses} • Sandi: <code>${p.password}</code>)
+              </div>
+              <div style="font-size: 0.8rem; color: var(--sage-deep); margin-top: 0.25rem;">
+                🗓️ <strong>${p.jadwalBerikutnya}</strong>
+              </div>
+              <div style="font-size: 0.79rem; color: var(--pink-deep); margin-top: 0.25rem;">
+                💡 Mood: ${p.preferensiAnak} &nbsp;|&nbsp; 🩺 Check-in Ortu: <em>${lastLog}</em>
+              </div>
+            </div>
+            <span class="pill pill-lavender" style="font-size: 0.72rem;">✨ ${(p.beads || []).length} Manik</span>
+          </div>
+
+          <div class="patient-row-actions">
+            <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+              <button class="btn ${p.hadirHariIni ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="toggleHadir(${p.originalIdx})">
+                ${p.hadirHariIni ? '✅ Hadir Bermain' : '⬜ Tandai Hadir'}
+              </button>
+              <button class="btn btn-soft btn-sm" onclick="openEditModal(${p.originalIdx})">✏️ Edit Jadwal &amp; Akun</button>
+              <button class="btn btn-pink btn-sm" onclick="beriManik(${p.originalIdx})">⭐ +Manik</button>
+            </div>
+            <button class="btn btn-logout btn-sm" onclick="hapusPasien(${p.originalIdx})">Tandai Pulang</button>
+          </div>
+        </div>
+      `;
+      }).join("") || `<p class="stat-desc">Tidak ada pasien sesuai pencarian/filter.</p>`;
+
+      // Render Jadwal & Album Petugas
+      document.getElementById("listJadwalPetugas").innerHTML = data.jadwalKegiatan.map((j, idx) => `
+        <div class="list-item" style="padding: 0.8rem 1rem;">
+          <div>
+            <strong>${j.judul}</strong>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">${j.hari}, ${j.jam} • 📍 ${j.lokasi}</div>
+          </div>
+          <button class="btn btn-logout btn-sm" onclick="hapusJadwal(${idx})">Hapus</button>
+        </div>
+      `).join("");
+
+      document.getElementById("listAlbumPetugas").innerHTML = data.album.map((item, idx) => `
+        <div class="photo-card">
+          <div class="photo-thumb" style="${item.fotoUrl ? `background-image:url('${item.fotoUrl}');` : ''}">${item.fotoUrl ? '' : getAlbumPhotoSVG(item.coverTheme || 'painting')}<span class="photo-badge">${item.fotoUrl ? '📸 Foto Asli' : '🎨 Ilustrasi SAK'}</span></div>
+          <div class="photo-info">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+              <span class="card-label" style="font-size: 0.68rem; margin: 0;">${item.tanggal}</span>
+              <button class="btn btn-logout btn-sm" style="padding: 0.22rem 0.6rem; font-size: 0.7rem;" onclick="hapusAlbum(${idx})">Hapus</button>
+            </div>
+            <h4>${item.judul}</h4>
+            <p>${item.deskripsi}</p>
+          </div>
+        </div>
+      `).join("");
+
+      // Render Relawan
+      document.getElementById("kuotaRuangText").textContent = `${data.relawan.kuotaRuangan} / ${data.relawan.maxRuangan} Orang`;
+      document.getElementById("kuotaTamanText").textContent = `${data.relawan.kuotaTaman} / ${data.relawan.maxTaman} Orang`;
+      document.getElementById("barRuang").style.width = `${(data.relawan.kuotaRuangan / data.relawan.maxRuangan) * 100}%`;
+      document.getElementById("barTaman").style.width = `${(data.relawan.kuotaTaman / data.relawan.maxTaman) * 100}%`;
+
+      document.getElementById("daftarKunjunganRelawan").innerHTML = data.relawan.daftarKunjungan.map((k, idx) => `
+        <div class="list-item">
+          <div>
+            <strong>${k.nama}</strong> <span class="pill pill-sage" style="font-size: 0.72rem; padding: 0.2rem 0.6rem;">${k.lokasi} (${k.jumlahOrang} org)</span>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Permainan: <strong>${k.permainan}</strong> • ${k.tanggal || 'Hari ini'}</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.4rem;">
+            <span class="pill pill-pink">Kunjungan #${k.kunjunganKe}</span>
+            <button class="btn btn-logout btn-sm" onclick="hapusKunjunganRelawan(${idx})">✕</button>
+          </div>
+        </div>
+      `).join("") || `<p class="stat-desc">Belum ada kunjungan relawan tercatat.</p>`;
+
+      const hadir = data.pasien.filter(p => p.hadirHariIni);
+      document.getElementById("panduanAnakUntukRelawan").innerHTML = hadir.length ? hadir.map(p => `
+        <div class="list-item" style="padding: 0.75rem 1rem;">
+          <span><strong>${p.nama}</strong> (${p.usia}) — 💡 ${p.preferensiAnak}</span>
+        </div>
+      `).join("") : `<p class="stat-desc">Belum ada anak yang check-in bermain hari ini.</p>`;
+
+      // Render Stok Berkategori
+      const filteredStok = data.stok
+        .map((s, idx) => ({ ...s, originalIdx: idx }))
+        .filter(s => {
+          const matchJenis = filterStokAktif === "Semua" || s.jenis === filterStokAktif;
+          const matchKw = s.nama.toLowerCase().includes(kwStok) || (s.catatan || "").toLowerCase().includes(kwStok);
+          return matchJenis && matchKw;
+        });
+
+      document.getElementById("daftarStok").innerHTML = filteredStok.map(s => `
+        <tr>
+          <td>${badgeJenisStok(s.jenis)}</td>
+          <td><strong style="color: var(--sage-deep);">${s.nama}</strong></td>
+          <td class="col-num">
+            <strong style="font-size: 0.95rem; color: var(--text-main);">${s.jumlah}</strong>
+            <span style="color: var(--text-muted); font-size: 0.8rem;">${s.satuan}</span>
+            <div style="font-size: 0.7rem; color: var(--text-muted);">Min. ${s.minStok}</div>
+          </td>
+          <td class="col-num">
+            ${s.jumlah <= s.minStok
+              ? `<span class="pill pill-pink" style="font-size: 0.72rem; padding: 0.22rem 0.65rem;">⚠️ Menipis</span>`
+              : `<span class="pill pill-sage" style="font-size: 0.72rem; padding: 0.22rem 0.65rem;">✅ Aman</span>`}
+          </td>
+          <td class="ket-cell">${s.catatan || '<span style="opacity:0.5;">—</span>'}</td>
+          <td class="col-actions">
+            <div style="display: inline-flex; gap: 0.35rem; align-items: center;">
+              <button class="btn btn-primary btn-sm" style="padding: 0.38rem 0.7rem;" onclick="ubahStok(${s.originalIdx}, 1)" title="Tambah Stok Masuk">+</button>
+              <button class="btn btn-soft btn-sm" style="padding: 0.38rem 0.7rem;" onclick="ubahStok(${s.originalIdx}, -1)" title="Kurangi Stok Keluar">-</button>
+              <button class="btn btn-logout btn-sm" style="padding: 0.38rem 0.65rem;" onclick="hapusStok(${s.originalIdx})" title="Hapus Item">✕</button>
+            </div>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">Belum ada barang pada kategori ini.</td></tr>`;
+
+      // Render Permintaan Pendampingan & Mood Orang Tua
+      const reqs = data.permintaanPendampingan || [];
+      document.getElementById("daftarPermintaanPendampingan").innerHTML = reqs.map((r, idx) => `
+        <div class="patient-row-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.5rem;">
+            <div>
+              <strong style="color: var(--sage-deep);">${r.namaOrtu}</strong>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">(Ortu ${r.namaAnak}) • ${r.tanggal}</span>
+            </div>
+            <span class="pill ${r.status === 'Menunggu Balasan' ? 'pill-amber' : 'pill-sage'}" style="font-size: 0.72rem;">${r.status}</span>
+          </div>
+          <div style="margin-bottom: 0.5rem;">
+            <span class="pill pill-pink" style="font-size: 0.72rem;">${r.topik}</span>
+            <span class="pill pill-sage" style="font-size: 0.72rem;">${r.metode}</span>
+          </div>
+          <p style="font-size: 0.86rem; color: var(--text-main); margin-bottom: 0.75rem;">“${r.pesan}”</p>
+          ${r.balasanPetugas ? `<div class="reply-bubble" style="margin-bottom: 0.75rem;"><strong>Balasan Anda:</strong> ${r.balasanPetugas}</div>` : ''}
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <input type="text" id="balasInput-${idx}" class="form-control" style="flex: 1; min-width: 200px; padding: 0.5rem 0.9rem;" placeholder="Tulis balasan hangat / jadwal bertemu...">
+            <button class="btn btn-primary btn-sm" onclick="balasPendampingan(${idx})">Kirim Balasan</button>
+          </div>
+        </div>
+      `).join("") || `<p class="stat-desc">Belum ada permintaan pendampingan personal.</p>`;
+
+      document.getElementById("daftarMoodOrtuPetugas").innerHTML = data.pasien.map(p => {
+        const m = p.moodOrtu || { label: "Belum check-in", emoji: "⚪", catatan: "" };
+        const butuhPerhatian = m.label.includes("Cemas") || m.label.includes("Teman") || m.label.includes("Lelah");
+        return `
+          <div class="list-item" style="padding: 0.8rem 1rem;">
+            <div>
+              <strong>${p.namaOrtu}</strong> <span style="font-size: 0.76rem; color: var(--text-muted);">(${p.nama})</span>
+              <div style="font-size: 0.8rem; margin-top: 0.2rem; color: ${butuhPerhatian ? 'var(--pink-deep)' : 'var(--sage-deep)'}; font-weight: 700;">
+                ${m.emoji} ${m.label}
+              </div>
+              ${m.catatan ? `<div style="font-size: 0.76rem; color: var(--text-muted);">“${m.catatan}”</div>` : ''}
+            </div>
+            ${butuhPerhatian ? `<span class="pill pill-pink" style="font-size: 0.68rem;">Prioritas Sapa</span>` : `<span class="pill pill-sage" style="font-size: 0.68rem;">Stabil</span>`}
+          </div>
+        `;
+      }).join("");
+
+      // Render Daftar Artikel Official di Petugas (Dengan Thumbnail + Tombol Ganti Foto Asli)
+      document.getElementById("daftarArtikelOfficialPetugas").innerHTML = (data.artikelMotivasi || []).map((art, idx) => `
+        <div class="list-item" style="padding: 0.85rem 1.05rem; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 0.85rem; flex: 1; min-width: 230px;">
+            <div style="width: 72px; height: 54px; border-radius: 14px; overflow: hidden; flex-shrink: 0; border: 1.5px solid rgba(242,201,76,0.45);">
+              ${renderArticleCoverHTML(art)}
+            </div>
+            <div>
+              <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center;">
+                <span class="source-badge" style="font-size: 0.66rem;">🏛️ ${art.sumberResmi}</span>
+                <span class="pill ${art.fotoUrl ? 'pill-sage' : 'pill-amber'}" style="font-size: 0.64rem; padding: 0.14rem 0.5rem;">${art.fotoUrl ? '📸 Foto Asli' : '🎨 Ilustrasi'}</span>
+              </div>
+              <div style="font-weight: 700; color: var(--sage-deep); margin-top: 0.28rem; font-size: 0.88rem;">${art.judul}</div>
+              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.1rem;">🔗 ${art.domainResmi || art.urlResmi}</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+            <button class="btn btn-sak btn-sm" onclick="openGantiFotoArtikel(${idx})">📷 Ganti Foto</button>
+            <button class="btn btn-soft btn-sm" onclick="openMotivasiModal('${art.id}')">👁️ Preview</button>
+            <button class="btn btn-logout btn-sm" onclick="hapusArtikelOfficial(${idx})">Hapus</button>
+          </div>
+        </div>
+      `).join("") || `<p class="stat-desc">Belum ada artikel official.</p>`;
+
+      // Render Log Mutasi Stok dalam Tabel
+      document.getElementById("daftarLogStok").innerHTML = (data.logStok || []).slice(0, 7).map(l => `
+        <tr>
+          <td style="white-space: nowrap; font-size: 0.78rem; color: var(--text-muted);">${l.tanggal}</td>
+          <td>
+            <span class="pill ${l.tipe === 'Masuk' ? 'pill-sage' : 'pill-pink'}" style="font-size: 0.7rem; padding: 0.18rem 0.55rem;">
+              ${l.tipe === 'Masuk' ? '⬆️ Masuk' : '⬇️ Keluar'}
+            </span>
+          </td>
+          <td><strong style="color: var(--sage-deep); font-size: 0.84rem;">${l.item}</strong></td>
+          <td class="col-num"><strong>${l.jumlah}</strong></td>
+          <td class="ket-cell">${l.keterangan}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="text-align: center; padding: 1.25rem; color: var(--text-muted);">Belum ada riwayat mutasi stok.</td></tr>`;
+    }
+
+    function toggleHadir(idx) {
+      const data = getSAKData();
+      data.pasien[idx].hadirHariIni = !data.pasien[idx].hadirHariIni;
+      saveSAKData(data);
+      renderPetugas();
+      showToast(`Presensi ${data.pasien[idx].nama} diperbarui!`);
+    }
+
+    function openEditModal(idx) {
+      const p = getSAKData().pasien[idx];
+      document.getElementById("editIdx").value = idx;
+      document.getElementById("editModalJudul").textContent = `Edit ${p.nama} (${p.namaOrtu})`;
+      document.getElementById("editStatusKemo").value = p.statusKemo;
+      document.getElementById("editSiklus").value = p.siklusSaatIni || 2;
+      document.getElementById("editJadwal").value = p.jadwalBerikutnya;
+      document.getElementById("editCatatan").value = p.catatanMedis;
+      document.getElementById("editMood").value = p.preferensiAnak;
+      document.getElementById("editHp").value = p.kodeAkses;
+      document.getElementById("editPass").value = p.password;
+      document.getElementById("editPasienModal").classList.add("open");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editPasienModal").classList.remove("open");
+    }
+
+    function simpanEditPasien(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById("editIdx").value, 10);
+      const data = getSAKData();
+      const p = data.pasien[idx];
+      p.statusKemo = document.getElementById("editStatusKemo").value;
+      p.siklusSaatIni = parseInt(document.getElementById("editSiklus").value, 10);
+      p.jadwalBerikutnya = document.getElementById("editJadwal").value.trim();
+      p.catatanMedis = document.getElementById("editCatatan").value.trim();
+      p.preferensiAnak = document.getElementById("editMood").value.trim();
+      p.kodeAkses = document.getElementById("editHp").value.trim();
+      p.password = document.getElementById("editPass").value.trim();
+      saveSAKData(data);
+      closeEditModal();
+      renderPetugas();
+      showToast(`✅ Data & akun ${p.nama} berhasil diperbarui!`);
+    }
+
+    function beriManik(idx) {
+      const data = getSAKData();
+      const katalog = [
+        { nama: "Bintang Hebat", emoji: "🌟", warna: "#FEF3C7", arti: "Semangat luar biasa mengikuti kegiatan hari ini" },
+        { nama: "Hati Pemberani", emoji: "💜", warna: "#EDE9FE", arti: "Berani menjalani pemeriksaan dengan senyuman" },
+        { nama: "Bunga Ceria", emoji: "🌸", warna: "#FCE5EC", arti: "Menebarkan keceriaan di ruang bermain SAK" }
+      ];
+      const pilihan = katalog[Math.floor(Math.random() * katalog.length)];
+      data.pasien[idx].beads = data.pasien[idx].beads || [];
+      data.pasien[idx].beads.unshift({ ...pilihan, tanggal: "28 Nov 2026 (Baru)" });
+      saveSAKData(data);
+      renderPetugas();
+      showToast(`✨ Manik "${pilihan.nama}" dihadiahkan ke Grow Journey ${data.pasien[idx].nama}!`);
+    }
+
+    function tambahPasienBaru(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      const nextId = `SAK-00${data.pasien.length + 1}`;
+      const hp = document.getElementById("pHp").value.trim();
+      const pass = document.getElementById("pPass").value.trim();
+
+      if (data.pasien.some(p => p.kodeAkses === hp)) {
+        return showToast("⚠️ Nomor HP sudah terdaftar pada pasien lain!");
+      }
+
+      data.pasien.unshift({
+        id: nextId,
+        kodeAkses: hp,
+        password: pass,
+        namaOrtu: document.getElementById("pOrtu").value.trim(),
+        nama: document.getElementById("pNama").value.trim(),
+        usia: document.getElementById("pUsia").value.trim(),
+        kategori: document.getElementById("pKategori").value,
+        detailPenyakit: "",
+        statusKemo: "Stabil — Lanjut Kemo",
+        siklusSaatIni: 1,
+        jadwalBerikutnya: "Menunggu Jadwal Kontrol Berikutnya",
+        catatanMedis: "Pasien baru terdaftar di ruang pendampingan SAK RSSA Malang.",
+        hadirHariIni: true,
+        preferensiAnak: document.getElementById("pMood").value.trim(),
+        beads: [{ nama: "Langkah Pertama", emoji: "🌿", warna: "#E2F4EA", arti: "Selamat datang di keluarga besar SAK RSSA!", tanggal: "28 Nov 2026" }],
+        dreams: [],
+        dailyLogs: [],
+        parentJournals: []
+      });
+      saveSAKData(data);
+      e.target.reset();
+      renderPetugas();
+      showToast(`✅ Pasien ditambahkan! Ortu bisa login dengan HP ${hp} & sandi ${pass}`);
+    }
+
+    function hapusPasien(idx) {
+      const data = getSAKData();
+      const nama = data.pasien[idx].nama;
+      if (!confirm(`Tandai ${nama} sudah selesai / pulang dari daftar aktif?`)) return;
+      data.pasien.splice(idx, 1);
+      saveSAKData(data);
+      renderPetugas();
+      showToast(`🌿 ${nama} telah dipindahkan dari daftar bed aktif.`);
+    }
+
+    function updateAlbumUploadPreview() {
+      const box = document.getElementById("albumUploadPreview");
+      const fileInput = document.getElementById("fileFoto");
+      const tema = document.getElementById("temaFoto") ? document.getElementById("temaFoto").value : "painting";
+      if (!box) return;
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          box.style.backgroundImage = `url('${ev.target.result}')`;
+          box.innerHTML = `<span class="photo-badge">📸 Preview Foto Asli</span>`;
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        box.style.backgroundImage = "";
+        box.innerHTML = `${getAlbumPhotoSVG(tema)}<span class="photo-badge">🎨 Template Ilustrasi</span>`;
+      }
+    }
+
+    function tambahAlbum(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      const fileInput = document.getElementById("fileFoto");
+      const judul = document.getElementById("judulFoto").value.trim();
+      const deskripsi = document.getElementById("deskripsiFoto").value.trim();
+      const coverTheme = document.getElementById("temaFoto").value;
+      const emojiMap = { painting: "🎨", garden: "🧸", selfcare: "🌸", sunshine: "🌟" };
+
+      const simpanEntry = (fotoUrl) => {
+        data.album.unshift({ tanggal: "28 Nov 2026 (Baru)", judul, coverTheme, deskripsi, emoji: emojiMap[coverTheme] || "🎨", fotoUrl });
+        saveSAKData(data);
+        e.target.reset();
+        updateAlbumUploadPreview();
+    updateArtikelPhotoPreview();
+        renderPetugas();
+        showToast("📸 Kegiatan dipublikasikan ke Album Orang Tua & Galeri Publik!");
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (ev) => simpanEntry(ev.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        simpanEntry("");
+      }
+    }
+
+    function hapusAlbum(idx) {
+      const data = getSAKData();
+      if (!confirm("Hapus foto kegiatan ini dari album?")) return;
+      data.album.splice(idx, 1);
+      saveSAKData(data);
+      renderPetugas();
+      showToast("🗑️ Item album dihapus.");
+    }
+
+    function tambahJadwalBaru(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      data.jadwalKegiatan.push({
+        hari: document.getElementById("jHari").value.trim(),
+        jam: document.getElementById("jJam").value.trim(),
+        judul: document.getElementById("jJudul").value.trim(),
+        lokasi: document.getElementById("jLokasi").value,
+        sasaran: "Semua Usia"
+      });
+      saveSAKData(data);
+      e.target.reset();
+      renderPetugas();
+      showToast("🗓️ Jadwal kegiatan baru ditambahkan!");
+    }
+
+    function hapusJadwal(idx) {
+      const data = getSAKData();
+      data.jadwalKegiatan.splice(idx, 1);
+      saveSAKData(data);
+      renderPetugas();
+    }
+
+    function ubahKuota(lokasi, delta) {
+      const data = getSAKData();
+      if (lokasi === "ruangan") {
+        const baru = data.relawan.kuotaRuangan + delta;
+        if (baru < 0 || baru > data.relawan.maxRuangan) return showToast("⚠️ Kuota ruangan mencapai batas (0–10 orang)!");
+        data.relawan.kuotaRuangan = baru;
+      } else {
+        const baru = data.relawan.kuotaTaman + delta;
+        if (baru < 0 || baru > data.relawan.maxTaman) return showToast("⚠️ Kuota taman mencapai batas (0–20 orang)!");
+        data.relawan.kuotaTaman = baru;
+      }
+      saveSAKData(data);
+      renderPetugas();
+    }
+
+    function resetKuota(lokasi) {
+      const data = getSAKData();
+      if (lokasi === "ruangan") data.relawan.kuotaRuangan = 0;
+      else data.relawan.kuotaTaman = 0;
+      saveSAKData(data);
+      renderPetugas();
+      showToast("🔄 Kuota harian berhasil direset ke 0.");
+    }
+
+    function catatRelawanBaru(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      const nama = document.getElementById("namaRelawanInput").value.trim();
+      const lokasi = document.getElementById("lokasiRelawanInput").value;
+      const jumlah = parseInt(document.getElementById("jumlahRelawanInput").value, 10);
+      const permainan = document.getElementById("permainanRelawanInput").value.trim();
+
+      if (data.relawan.riwayatPermainan.some(r => r.toLowerCase() === permainan.toLowerCase())) {
+        return showToast("⚠️ Permainan ini sudah pernah dibawakan! Pilih variasi baru sesuai SOP.");
+      }
+
+      if (lokasi === "Ruangan SAK") {
+        if (data.relawan.kuotaRuangan + jumlah > data.relawan.maxRuangan) return showToast("⚠️ Kuota ruangan tidak cukup (Max 10)!");
+        data.relawan.kuotaRuangan += jumlah;
+      } else {
+        if (data.relawan.kuotaTaman + jumlah > data.relawan.maxTaman) return showToast("⚠️ Kuota taman tidak cukup (Max 20)!");
+        data.relawan.kuotaTaman += jumlah;
+      }
+
+      const prevCount = data.relawan.daftarKunjungan.filter(k => k.nama.toLowerCase() === nama.toLowerCase()).length;
+      data.relawan.daftarKunjungan.unshift({ nama, lokasi, jumlahOrang: jumlah, permainan, kunjunganKe: prevCount + 1, tanggal: "28 Nov 2026" });
+      data.relawan.riwayatPermainan.push(permainan);
+      saveSAKData(data);
+      e.target.reset();
+      renderPetugas();
+      showToast("✅ Kunjungan relawan & variasi permainan dicatat!");
+    }
+
+    function hapusKunjunganRelawan(idx) {
+      const data = getSAKData();
+      data.relawan.daftarKunjungan.splice(idx, 1);
+      saveSAKData(data);
+      renderPetugas();
+    }
+
+    function ubahStok(idx, delta) {
+      const data = getSAKData();
+      const item = data.stok[idx];
+      if (item.jumlah + delta < 0) return showToast("⚠️ Stok tidak boleh kurang dari 0.");
+      item.jumlah += delta;
+      data.logStok = data.logStok || [];
+      data.logStok.unshift({
+        tanggal: "28 Nov 2026",
+        item: item.nama,
+        tipe: delta > 0 ? "Masuk" : "Keluar",
+        jumlah: Math.abs(delta),
+        keterangan: delta > 0 ? "Penambahan stok oleh petugas" : "Distribusi ke pasien / ruang bermain"
+      });
+      saveSAKData(data);
+      renderPetugas();
+      showToast(`📦 Stok ${item.nama} diperbarui!`);
+    }
+
+    function hapusStok(idx) {
+      const data = getSAKData();
+      if (!confirm(`Hapus "${data.stok[idx].nama}" dari daftar inventaris?`)) return;
+      data.stok.splice(idx, 1);
+      saveSAKData(data);
+      renderPetugas();
+    }
+
+    function tambahItemStokBaru(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      const nama = document.getElementById("sNama").value.trim();
+      const jenis = document.getElementById("sJenis").value;
+      const jumlah = parseInt(document.getElementById("sJumlah").value, 10);
+      const satuan = document.getElementById("sSatuan").value.trim();
+      const minStok = parseInt(document.getElementById("sMin").value, 10);
+      const catatan = document.getElementById("sCatatan").value.trim();
+
+      data.stok.unshift({ nama, jenis, jumlah, satuan, minStok, catatan });
+      data.logStok = data.logStok || [];
+      data.logStok.unshift({
+        tanggal: "28 Nov 2026",
+        item: nama,
+        tipe: "Masuk",
+        jumlah,
+        keterangan: `Item baru (${jenis})`
+      });
+      saveSAKData(data);
+      e.target.reset();
+      renderPetugas();
+      showToast("📦 Barang baru berhasil dimasukkan ke inventaris!");
+    }
+
+
+    function balasPendampingan(idx) {
+      const input = document.getElementById(`balasInput-${idx}`);
+      const teks = input.value.trim();
+      if (!teks) return showToast("⚠️ Tulis balasan terlebih dahulu.");
+      const data = getSAKData();
+      data.permintaanPendampingan[idx].balasanPetugas = teks;
+      data.permintaanPendampingan[idx].status = "Dijadwalkan";
+      saveSAKData(data);
+      renderPetugas();
+      showToast("💌 Balasan pendampingan terkirim ke halaman pribadi Orang Tua!");
+    }
+
+    function tambahSesiPendampingan(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      data.sesiPendampinganOrtu = data.sesiPendampinganOrtu || [];
+      data.sesiPendampinganOrtu.unshift({
+        hari: document.getElementById("spHari").value.trim(),
+        jam: document.getElementById("spJam").value.trim(),
+        judul: document.getElementById("spJudul").value.trim(),
+        pemandu: session ? session.userName : "Tim SAK",
+        lokasi: document.getElementById("spLokasi").value.trim(),
+        deskripsi: "Sesi pendampingan dan saling menguatkan khusus orang tua pasien SAK RSSA Malang."
+      });
+      saveSAKData(data);
+      e.target.reset();
+      showToast("🌸 Sesi pendampingan baru dipublikasikan ke halaman Pendampingan Ortu!");
+    }
+
+
+    function updateArtikelPhotoPreview() {
+      const box = document.getElementById("artikelUploadPreview");
+      const fileInput = document.getElementById("artFotoFile");
+      const urlVal = (document.getElementById("artFotoUrl")?.value || "").trim();
+      const tema = document.getElementById("artCover")?.value || "selfcare";
+      if (!box) return;
+
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          box.innerHTML = `<img src="${ev.target.result}" class="sak-img-cover"><span class="photo-badge">📸 Preview Foto Asli</span>`;
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else if (urlVal) {
+        box.innerHTML = `<img src="${urlVal}" class="sak-img-cover" onerror="this.outerHTML=getCoverIllustrationSVG('${tema}')"><span class="photo-badge">🔗 Foto dari URL/Folder</span>`;
+      } else {
+        box.innerHTML = `${getCoverIllustrationSVG(tema)}<span class="photo-badge">🎨 Ilustrasi Default</span>`;
+      }
+    }
+
+    function tambahArtikelOfficial(e) {
+      e.preventDefault();
+      const data = getSAKData();
+      const judul = document.getElementById("artJudul").value.trim();
+      const sumberResmi = document.getElementById("artSumber").value.trim();
+      const coverTheme = document.getElementById("artCover").value;
+      const urlResmi = document.getElementById("artUrl").value.trim();
+      const ringkasan = document.getElementById("artRingkasan").value.trim();
+      const kutipan = document.getElementById("artKutipan").value.trim() || ringkasan;
+      const fileInput = document.getElementById("artFotoFile");
+      const urlFotoManual = (document.getElementById("artFotoUrl")?.value || "").trim();
+
+      let domainResmi = urlResmi;
+      try { domainResmi = new URL(urlResmi).hostname.replace("www.", ""); } catch (err) {}
+
+      const simpanArt = (fotoUrl) => {
+        data.artikelMotivasi = data.artikelMotivasi || [];
+        data.artikelMotivasi.unshift({
+          id: "mot-" + Date.now(),
+          fotoUrl,
+          coverTheme,
+          tag: "Kurasi Petugas • Official",
+          waktuBaca: "3 menit baca",
+          emoji: "🏛️",
+          sumberResmi,
+          domainResmi,
+          urlResmi,
+          judul,
+          ringkasan,
+          kutipan,
+          cocokMood: ["Tenang & Bersyukur", "Semangat", "Sedikit Lelah", "Sedikit Cemas", "Butuh Teman Bicara"],
+          poinInti: [ringkasan],
+          paragraf: [ringkasan, `Artikel ini dikurasi oleh ${session ? session.userName : 'Tim SAK'} dari sumber resmi ${sumberResmi}. Silakan klik tombol di bawah untuk membaca halaman aslinya.`]
+        });
+        saveSAKData(data);
+        e.target.reset();
+        updateArtikelPhotoPreview();
+        renderPetugas();
+        showToast("🌐 Artikel official & fotonya berhasil dipublikasikan!");
+      };
+
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (ev) => simpanArt(ev.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        simpanArt(urlFotoManual);
+      }
+    }
+
+    function openGantiFotoArtikel(idx) {
+      const art = getSAKData().artikelMotivasi[idx];
+      if (!art) return;
+      document.getElementById("gantiFotoIdx").value = idx;
+      document.getElementById("gantiFotoJudul").textContent = art.judul;
+      document.getElementById("gantiFotoFile").value = "";
+      document.getElementById("gantiFotoUrlInput").value = (art.fotoUrl && !art.fotoUrl.startsWith("data:")) ? art.fotoUrl : "";
+      document.getElementById("gantiFotoPreview").innerHTML = renderArticleCoverHTML(art);
+      document.getElementById("gantiFotoArtikelModal").classList.add("open");
+    }
+
+    function closeGantiFotoArtikel() {
+      document.getElementById("gantiFotoArtikelModal").classList.remove("open");
+    }
+
+    function previewModalGantiFoto() {
+      const idx = parseInt(document.getElementById("gantiFotoIdx").value, 10);
+      const art = getSAKData().artikelMotivasi[idx];
+      const fileInput = document.getElementById("gantiFotoFile");
+      const urlVal = document.getElementById("gantiFotoUrlInput").value.trim();
+      const box = document.getElementById("gantiFotoPreview");
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          box.innerHTML = `<img src="${ev.target.result}" class="sak-img-cover"><span class="photo-badge">📸 Foto Asli Siap Simpan</span>`;
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else if (urlVal) {
+        box.innerHTML = `<img src="${urlVal}" class="sak-img-cover"><span class="photo-badge">🔗 Foto dari URL/Folder</span>`;
+      } else {
+        box.innerHTML = renderArticleCoverHTML(art);
+      }
+    }
+
+    function simpanFotoArtikel(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById("gantiFotoIdx").value, 10);
+      const data = getSAKData();
+      const fileInput = document.getElementById("gantiFotoFile");
+      const urlVal = document.getElementById("gantiFotoUrlInput").value.trim();
+
+      const applyFoto = (fotoUrl) => {
+        data.artikelMotivasi[idx].fotoUrl = fotoUrl;
+        saveSAKData(data);
+        closeGantiFotoArtikel();
+        renderPetugas();
+        showToast("📸 Foto cover asli artikel berhasil diperbarui!");
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (ev) => applyFoto(ev.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else if (urlVal) {
+        applyFoto(urlVal);
+      } else {
+        showToast("⚠️ Pilih file foto atau tempel URL gambar terlebih dahulu.");
+      }
+    }
+
+    function resetFotoArtikelKeIlustrasi() {
+      const idx = parseInt(document.getElementById("gantiFotoIdx").value, 10);
+      const data = getSAKData();
+      data.artikelMotivasi[idx].fotoUrl = "";
+      saveSAKData(data);
+      closeGantiFotoArtikel();
+      renderPetugas();
+      showToast("🔄 Cover artikel dikembalikan ke ilustrasi bawaan.");
+    }
+
+    function hapusArtikelOfficial(idx) {
+      const data = getSAKData();
+      if (!confirm("Hapus artikel official ini dari Beranda & Portal Orang Tua?")) return;
+      data.artikelMotivasi.splice(idx, 1);
+      saveSAKData(data);
+      renderPetugas();
+      showToast("🗑️ Artikel dihapus.");
+    }
+
+    function eksporPasienCSV() {
+      const data = getSAKData();
+      let csv = "ID,Nama Anak,Usia,Kategori,Orang Tua,No HP,Status Kemo,Jadwal Berikutnya,Hadir Hari Ini,Jumlah Manik,Preferensi Psikologis\n";
+      data.pasien.forEach(p => {
+        csv += `"${p.id}","${p.nama}","${p.usia}","${p.kategori}","${p.namaOrtu}","${p.kodeAkses}","${p.statusKemo}","${p.jadwalBerikutnya}","${p.hadirHariIni ? 'Hadir' : 'Tidak'}","${(p.beads || []).length}","${p.preferensiAnak}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Laporan-Pasien-SAK-RSSA.csv";
+      link.click();
+      showToast("📄 Laporan-Pasien-SAK-RSSA.csv berhasil diunduh!");
+    }
+
+    function eksporStokCSV() {
+      const data = getSAKData();
+      let csv = "Jenis Barang,Nama Barang,Sisa Stok,Satuan,Batas Minimum,Status,Catatan\n";
+      data.stok.forEach(s => {
+        const status = s.jumlah <= s.minStok ? "Menipis" : "Aman";
+        csv += `"${s.jenis}","${s.nama}","${s.jumlah}","${s.satuan}","${s.minStok}","${status}","${s.catatan || ''}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Laporan-Inventaris-SAK-RSSA.csv";
+      link.click();
+      showToast("📦 Laporan-Inventaris-SAK-RSSA.csv berhasil diunduh!");
+    }
+
+    renderPetugas();
+    updateAlbumUploadPreview();
+    updateArtikelPhotoPreview();
+  </script>
+</body>
+</html>

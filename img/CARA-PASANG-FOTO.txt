@@ -1,0 +1,11 @@
+CARA MEMASANG FOTO ASLI UNTUK ARTIKEL & ALBUM SAK RSSA MALANG
+=============================================================
+
+Cara 1 (Paling Mudah — Tanpa Edit Kode):
+1. Buka website -> Masuk Akun -> Petugas SAK (PIN: 1234).
+2. Buka Tab "🤍 Pendampingan Ortu" -> Bagian "Arsip Bacaan Terverifikasi".
+3. Klik tombol "📷 Ganti Foto" pada artikel mana saja, lalu pilih foto asli (.jpg/.png/.webp) dari laptop/HP atau tempel link URL gambar asli.
+4. Foto otomatis tampil di Beranda, halaman Pendampingan Ortu, dan Pop-up Preview!
+
+Cara 2 (Lewat Folder img/ Ini):
+- Kamu juga bisa menaruh file foto asli di folder img/ ini (misalnya artikel-1.jpg) lalu memasukkan path "img/artikel-1.jpg" pada kolom URL Gambar di Dasbor Petugas.

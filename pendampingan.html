@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pendampingan, Bacaan Motivasi & Aktivitas — SAK RSSA Malang</title>
+  <link rel="stylesheet" href="css/style.css?v=24">
+</head>
+<body>
+  <div class="ambient-blob blob-sage"></div>
+  <div class="ambient-blob blob-pink"></div>
+
+  <div id="publicNavbarMount"></div>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <span class="pill pill-pink" style="margin-bottom: 0.65rem;">🤍 Ruang Empati, Bacaan &amp; Aktivitas</span>
+        <h1>Pendampingan &amp; Inspirasi Orang Tua 🌸</h1>
+        <p>Nikmati bacaan motivasi populer yang ringan dibaca saat menunggu, temukan rekomendasi aktivitas penenang bersama anak, hingga jadwalkan sesi pendampingan hangat bersama tim SAK.</p>
+      </div>
+      <button class="btn btn-pink" onclick="openLoginModal()">💬 Pendampingan Personal 1-on-1</button>
+    </div>
+
+    <!-- =====================================================
+         BAGIAN 1: ARTIKEL POPULER & BACAAN MOTIVASI
+         ===================================================== -->
+    <div class="section-heading" style="margin-top: 0.5rem;">
+      <div>
+        <span class="card-label">Bacaan Ringan &amp; Menguatkan • Tanpa Perlu Login</span>
+        <h2>Artikel Motivasi Populer untuk Ayah &amp; Bunda ✨</h2>
+      </div>
+      <span class="pill pill-sage">Klik kartu untuk membaca artikel lengkap</span>
+    </div>
+
+    <div class="bento-grid" id="gridArtikelMotivasi"></div>
+
+    <!-- =====================================================
+         BAGIAN 2: REKOMENDASI AKTIVITAS (FILTERABLE)
+         ===================================================== -->
+    <div class="section-heading">
+      <div>
+        <span class="card-label">Ide Aktivitas Ringan &amp; Menenangkan</span>
+        <h2>Rekomendasi Aktivitas Harian &amp; Bonding 🌿</h2>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="filterAktivitas('Semua', this)">Semua Aktivitas</button>
+      <button class="tab-btn" onclick="filterAktivitas('Me-Time Orang Tua', this)">🍵 Me-Time Orang Tua</button>
+      <button class="tab-btn" onclick="filterAktivitas('Bonding dengan Anak', this)">🎨 Bonding dengan Anak</button>
+      <button class="tab-btn" onclick="filterAktivitas('Jeda Ruang Tunggu', this)">☁️ Jeda Ruang Tunggu</button>
+    </div>
+
+    <div class="bento-grid" id="gridRekomendasiAktivitas"></div>
+
+    <!-- =====================================================
+         BAGIAN 3: JADWAL SHARING CIRCLE + LATIHAN NAPAS TENANG
+         ===================================================== -->
+    <div class="section-heading">
+      <div>
+        <span class="card-label">Dukungan Langsung SAK RSSA Malang</span>
+        <h2>Sesi Sharing Circle &amp; Latihan Napas Tenang 🫂</h2>
+      </div>
+    </div>
+
+    <div class="bento-grid">
+      <div class="bento-card card-sage col-7">
+        <span class="card-label">Terbuka untuk Seluruh Orang Tua Pasien SAK</span>
+        <h3 style="font-family: 'Quicksand', sans-serif; color: var(--sage-deep); font-size: 1.35rem; margin-bottom: 1rem;">Jadwal Pendampingan &amp; Lingkar Cerita</h3>
+        <div id="listSesiPendampinganPublik"></div>
+      </div>
+
+      <div class="bento-card card-pink col-5">
+        <span class="card-label">Jeda Sejenak Saat Lelah Menunggu</span>
+        <h3 style="font-family: 'Quicksand', sans-serif; color: var(--pink-deep); font-size: 1.3rem; margin-bottom: 0.4rem;">Latihan Napas Tenang (1 Menit) 🌬️</h3>
+        <p class="stat-desc" style="margin-bottom: 1rem;">Ikuti ritme pernapasan lembut ini untuk membantu menurunkan rasa cemas:</p>
+
+        <div class="breath-box">
+          <div id="breathCircle" class="breath-circle">Siap?</div>
+          <p id="breathInstruction" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.9rem;">Tekan tombol di bawah untuk memulai panduan tarik &amp; hembus napas perlahan.</p>
+          <button id="btnBreath" class="btn btn-primary btn-sm" onclick="toggleBreathing()">▶ Mulai Napas Tenang</button>
+        </div>
+
+        <div style="margin-top: 1.15rem; padding: 0.95rem 1.1rem; background: rgba(255,255,255,0.84); border-radius: 20px; border: 1px solid white;">
+          <strong style="font-size: 0.85rem; color: var(--sage-deep); display: block; margin-bottom: 0.25rem;">Ingin Rekomendasi Sesuai Mood &amp; Curhat Privat?</strong>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.65rem;">Masuk ke Portal Orang Tua untuk check-in hati harian dan pendampingan 1-on-1 bersama Ibu Naf.</p>
+          <button class="btn btn-pink btn-sm" onclick="openLoginModal()">Masuk Portal Orang Tua →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="publicFooterMount"></div>
+
+  <script src="js/visuals.js?v=24"></script>
+  <script src="js/app.js?v=24"></script>
+  <script>
+    mountPublicChrome("pendampingan");
+    let kategoriAktAktif = "Semua";
+
+    function filterAktivitas(kat, btnEl) {
+      kategoriAktAktif = kat;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderAktivitas();
+    }
+
+    function renderArtikelMotivasi() {
+      const list = getSAKData().artikelMotivasi || [];
+      document.getElementById("gridArtikelMotivasi").innerHTML = list.map((art, idx) => {
+        const isFirst = idx === 0;
+        const colClass = isFirst ? "col-8 featured-article" : (idx === 1 ? "col-4 card-sage article-card" : "col-4 article-card");
+        return `
+          <div class="bento-card ${colClass}" onclick="openMotivasiModal('${art.id}')">
+            <div>
+              <div class="card-cover">${renderArticleCoverHTML(art)}</div>
+              <div class="article-meta">
+                <span class="source-badge">🏛️ ${art.sumberResmi}</span>
+                <span class="pill ${isFirst || idx === 3 ? 'pill-pink' : 'pill-sage'}" style="font-size: 0.7rem;">${art.tag}</span>
+                <span>⏱️ ${art.waktuBaca}</span>
+              </div>
+              <h3 style="font-family: 'Quicksand', sans-serif; color: var(--sage-deep); font-size: ${isFirst ? '1.42rem' : '1.1rem'}; line-height: 1.3; margin-bottom: 0.45rem;">${art.judul}</h3>
+              <p class="stat-desc">${art.ringkasan}</p>
+              ${isFirst ? `<div class="article-quote">“${art.kutipan}”</div>` : ''}
+            </div>
+            <div class="source-strip">
+              <span style="color: var(--text-muted);">🌐 ${art.domainResmi}</span>
+              <strong style="color: var(--pink-deep);">Buka Preview &amp; Link Resmi →</strong>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAktivitas() {
+      const list = (getSAKData().rekomendasiAktivitas || []).filter(a => kategoriAktAktif === "Semua" || a.kategori === kategoriAktAktif);
+      document.getElementById("gridRekomendasiAktivitas").innerHTML = list.map(a => `
+        <div class="activity-card col-4">
+          <div>
+            <div class="activity-head">
+              <div class="activity-icon">${a.emoji}</div>
+              <span class="pill pill-sage" style="font-size: 0.7rem;">⏱️ ${a.durasi}</span>
+            </div>
+            <span class="card-label" style="font-size: 0.68rem;">${a.kategori}</span>
+            <h4 style="color: var(--sage-deep); font-size: 1.02rem; margin-bottom: 0.35rem;">${a.judul}</h4>
+            <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">${a.deskripsi}</p>
+            <ol class="activity-steps">
+              ${a.langkah.map(l => `<li>${l}</li>`).join("")}
+            </ol>
+          </div>
+          <button class="btn btn-soft btn-sm" style="margin-top: 1rem; width: 100%;" onclick="showToast('✨ Keren! Selamat mencoba aktivitas: ${a.judul}')">✅ Coba Aktivitas Ini</button>
+        </div>
+      `).join("");
+    }
+
+    function renderSesiPublik() {
+      const list = getSAKData().sesiPendampinganOrtu || [];
+      document.getElementById("listSesiPendampinganPublik").innerHTML = list.map(s => `
+        <div class="list-item" style="flex-direction: column; align-items: flex-start; gap: 0.45rem;">
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+            <span class="pill pill-pink" style="font-size: 0.72rem;">${s.hari} • ${s.jam}</span>
+            <span class="pill pill-sage" style="font-size: 0.72rem;">📍 ${s.lokasi}</span>
+          </div>
+          <strong style="font-size: 1rem; color: var(--sage-deep);">${s.judul}</strong>
+          <p style="font-size: 0.83rem; color: var(--text-muted); line-height: 1.5;">${s.deskripsi}</p>
+          <span style="font-size: 0.76rem; font-weight: 700; color: var(--pink-deep);">Pemandu: ${s.pemandu}</span>
+        </div>
+      `).join("");
+    }
+
+    let breathTimer = null;
+    let breathActive = false;
+
+    function toggleBreathing() {
+      const circle = document.getElementById("breathCircle");
+      const text = document.getElementById("breathInstruction");
+      const btn = document.getElementById("btnBreath");
+
+      if (breathActive) {
+        clearInterval(breathTimer);
+        breathActive = false;
+        circle.className = "breath-circle";
+        circle.textContent = "Siap?";
+        text.textContent = "Bagus sekali, Ayah/Bunda. Semoga hati terasa sedikit lebih lega 💚";
+        btn.textContent = "▶ Mulai Napas Tenang";
+        return;
+      }
+
+      breathActive = true;
+      btn.textContent = "⏹ Hentikan";
+      const phases = [
+        { cls: "inhale", label: "Tarik Napas", desc: "Tarik napas perlahan melalui hidung selama 4 detik..." },
+        { cls: "hold", label: "Tahan Lembut", desc: "Tahan sejenak dengan bahu rileks selama 4 detik..." },
+        { cls: "exhale", label: "Hembuskan", desc: "Hembuskan perlahan lewat mulut, lepaskan rasa lelah..." }
+      ];
+      let idx = 0;
+
+      const runPhase = () => {
+        const p = phases[idx % phases.length];
+        circle.className = `breath-circle ${p.cls}`;
+        circle.textContent = p.label;
+        text.textContent = p.desc;
+        idx++;
+      };
+
+      runPhase();
+      breathTimer = setInterval(runPhase, 4000);
+    }
+
+    renderArtikelMotivasi();
+    renderAktivitas();
+    renderSesiPublik();
+  </script>
+</body>
+</html>

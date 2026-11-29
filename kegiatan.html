@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kegiatan & Galeri — SAK RSSA Malang</title>
+  <link rel="stylesheet" href="css/style.css?v=24">
+</head>
+<body>
+  <div class="ambient-blob blob-sage"></div>
+  <div class="ambient-blob blob-pink"></div>
+
+  <div id="publicNavbarMount"></div>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <span class="pill pill-pink" style="margin-bottom: 0.65rem;">🎨 Ruang Bermain &amp; Dokumentasi</span>
+        <h1>Kegiatan Bermain &amp; Galeri Keceriaan 🌸</h1>
+        <p>Setiap senyuman membantu proses pemulihan. Lihat agenda bermain mingguan di Ruang SAK dan Taman RSSA serta album foto kegiatan terbaru.</p>
+      </div>
+      <a href="https://whatsapp.com/channel/0029Vb9AXeWCnA80Yt4SUe3z" target="_blank" rel="noopener noreferrer" class="btn btn-primary">📢 Ikuti Saluran WhatsApp SAK ↗</a>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="filterJadwal('Semua', this)">Semua Lokasi</button>
+      <button class="tab-btn" onclick="filterJadwal('Ruang Bermain SAK', this)">🏠 Ruang Bermain SAK (Max 10 Relawan)</button>
+      <button class="tab-btn" onclick="filterJadwal('Taman Terbuka RSSA', this)">🌳 Taman Terbuka RSSA (Max 20 Relawan)</button>
+    </div>
+
+    <div class="bento-grid">
+      <div class="bento-card card-sage col-12">
+        <span class="card-label">Jadwal Kegiatan Mingguan Anak</span>
+        <h3 style="color: var(--sage-deep); margin-bottom: 1rem;">Agenda Bermain di SAK RSSA Malang</h3>
+        <div class="bento-grid" id="gridJadwalLengkap"></div>
+      </div>
+    </div>
+
+    <div class="section-heading">
+      <div>
+        <span class="card-label">Album Dokumentasi Rapi &amp; Terhubung Saluran WA</span>
+        <h2>Galeri Momen Bahagia Anak-Anak SAK</h2>
+      </div>
+      <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+        <span class="pill pill-sage" id="jumlahFotoBadge">0 Momen</span>
+        <a href="https://whatsapp.com/channel/0029Vb9AXeWCnA80Yt4SUe3z" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm">📢 Update Harian di Saluran WA ↗</a>
+      </div>
+    </div>
+
+    <div class="gallery-grid" id="galeriLengkap"></div>
+  </main>
+
+  <div id="publicFooterMount"></div>
+
+  <script src="js/visuals.js?v=24"></script>
+  <script src="js/app.js?v=24"></script>
+  <script>
+    mountPublicChrome("kegiatan");
+    let lokasiAktif = "Semua";
+
+    function filterJadwal(lok, btnEl) {
+      lokasiAktif = lok;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderKegiatan();
+    }
+
+    function renderKegiatan() {
+      const data = getSAKData();
+      const jadwal = data.jadwalKegiatan.filter(j => lokasiAktif === "Semua" || j.lokasi === lokasiAktif);
+
+      document.getElementById("gridJadwalLengkap").innerHTML = jadwal.map(j => `
+        <div class="bento-card col-6" style="padding: 1.25rem; background: rgba(255,255,255,0.88);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem;">
+            <span class="pill pill-pink" style="font-size: 0.74rem;">${j.hari} • ${j.jam}</span>
+            <span class="pill pill-sage" style="font-size: 0.72rem;">${j.sasaran}</span>
+          </div>
+          <h4 style="color: var(--sage-deep); font-size: 1.08rem; margin-bottom: 0.25rem;">${j.judul}</h4>
+          <p class="stat-desc">📍 ${j.lokasi}</p>
+        </div>
+      `).join("") || `<p class="stat-desc col-12">Belum ada jadwal untuk lokasi ini.</p>`;
+
+      document.getElementById("jumlahFotoBadge").textContent = `${data.album.length} Dokumentasi`;
+      document.getElementById("galeriLengkap").innerHTML = data.album.map(item => `
+        <div class="photo-card">
+          <div class="photo-thumb" style="${item.fotoUrl ? `background-image:url('${item.fotoUrl}');` : ''}">${item.fotoUrl ? '' : getAlbumPhotoSVG(item.coverTheme || 'painting')}<span class="photo-badge">${item.fotoUrl ? '📸 Foto Asli' : '🎨 Ilustrasi SAK'}</span></div>
+          <div class="photo-info">
+            <span class="card-label" style="font-size: 0.68rem;">${item.tanggal}</span>
+            <h4>${item.judul}</h4>
+            <p>${item.deskripsi}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    renderKegiatan();
+  </script>
+</body>
+</html>
